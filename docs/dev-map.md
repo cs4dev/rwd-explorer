@@ -20,12 +20,15 @@ vite.shared.ts          the one build setup, including what may reach a browser
 ## Where things live
 - **Shell and app contract:** `packages/shared/src/contract.ts`. An app gets a signed-in client, language, its base address, its own path and a way to navigate. Add to it only when both sides need it.
 - **Loading an app:** `apps/shell/src/remotes.ts` (addresses, retry) and `RemoteView.tsx` (failure and crash messages). The shell's build has no reference to either app.
+- **New versions:** `apps/shell/src/versions.ts` compares each opened app's entry file with the one the page loaded. `UpdateBanner.tsx` offers the reload. Off under `npm run dev`, where every save would count. Relies on `services/web/nginx.conf` never caching entry files unchecked.
 - **Who is in a cohort, and every count:** `supabase/migrations/*_cohorts.sql`. `apps/cohorts/src/data.ts` only asks. Do not count people in TypeScript.
 - **Who may read:** `supabase/migrations/*_access.sql`. The query panel uses the role `query_reader`, which switches to `authenticated`, so both paths meet the same policies.
 - **Running SQL:** `services/api/src/kernel.ts` (kernel pool, stop, time limit) → `services/kernel/rwd_query.py` (one statement, batches of rows) → `apps/query/src/api.ts` (reads the stream).
 - **Claude prompt and answer format:** `services/api/src/ask.ts`. It returns text. It has no way to run anything.
 - **Styles:** tokens and common parts in `packages/shared/src/base.css`. Each app adds its own in `styles.css`, rendered as a `<style>` tag so it works in the shell and alone.
 - **Generated:** `packages/shared/src/database.types.ts`, by `npm run types` after a migration.
+
+- **Micro-frontends, explained:** `docs/micro-frontends.html`, an interactive page that opens from disk. It quotes code, so update it when `remotes.ts`, `versions.ts` or `vite.shared.ts` change.
 
 ## Conventions
 - New table: enable row-level security, add a select policy and grant select to `authenticated` in the same migration, and add it to `tests/db/access.test.ts`.

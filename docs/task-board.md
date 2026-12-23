@@ -24,3 +24,10 @@ _None._
 - **Delivered:** milestones 1 to 5 of the brief: data and access, cohorts app, query app and kernel, shell, Claude helper, Docker, README.
 - **Open:** no draft from the real Claude API has been seen yet (no key was available). German and Spanish have not been read by a native speaker.
 - **Lessons:** Postgres sends rows in 8 KB pieces. psycopg's `stream()` gives no column list for an empty result. The sample has 2,649 observation periods for people who are not in it.
+
+### T-001 — "New version available" banner (2026-12-23)
+- **Stage:** done locally, not published. SPEC v1.1.
+- **Delivered:** the shell offers a reload when it or an opened app has a newer version. `docs/micro-frontends.html` explains it.
+- **Artifacts:** `docs/tasks/T-001/`
+- **Open:** the new German and Spanish texts have not been read by a native speaker.
+- **Lesson:** a remote's `remoteEntry.js` changes whenever any of its code or styles change, and stays the same otherwise, so it serves as the version.

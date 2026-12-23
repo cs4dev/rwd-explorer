@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Micro-frontends in RWD Explorer</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --ink:var(--foreground,light-dark(#192334,#edf1fa));
+ --paper:var(--background,light-dark(#fff,#14171c));
+ --line:var(--border,light-dark(#cdd4df,#424957));
+ --soft:var(--muted,light-dark(#f3f5f9,#232831));
+ --blue:var(--info,light-dark(#244eb1,#98baff));
+ --green:var(--success,light-dark(#006951,#73dfbb));
+ --purple:var(--chart-4,light-dark(#7435aa,#d2a4ff));
+ --bad:var(--destructive,light-dark(#aa2b27,#ff9992));
+ --mono:var(--font-mono,ui-monospace,monospace)
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 var(--font-sans,system-ui,sans-serif)}
+main{max-width:996px;margin:auto;padding:clamp(12px,3vw,32px);overflow-wrap:anywhere}
+h1,h2,p{margin:0 0 8px}
+h1{font-size:clamp(21px,3vw,28px);letter-spacing:-.035em}
+h2{font-size:19px;letter-spacing:-.02em;margin-top:32px}
+small,code,.tag{font:12px/1.5 var(--mono)}
+.tag{letter-spacing:.08em;text-transform:uppercase;font-weight:bold}
+button{font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:8px 13px;background:var(--paper);color:inherit}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid var(--ring,var(--blue));outline-offset:3px}
+.s{--tone:var(--blue)}.c{--tone:var(--green)}.q{--tone:var(--purple)}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.source{text-align:center;border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:8px;padding:10px 0 6px}
+.source b,nav b,nav button,#slot strong,.term b{color:color-mix(in srgb,var(--tone) 60%,var(--ink))}
+.source small{display:block}
+.source button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font-size:12px;padding:8px}
+.source i{display:block;width:28px;border-radius:12px;background:var(--tone);padding:3px}
+.source i:before{content:"";display:block;background:var(--paper);width:10px;height:10px;border-radius:50%;margin-left:auto}
+[aria-checked=false] i:before{margin-left:0}
+[aria-checked=false]{--tone:var(--bad);color:color-mix(in srgb,var(--bad) 60%,var(--ink))}
+svg{display:block;width:100%;height:42px}
+path{fill:none;stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
+.active{stroke:var(--tone);stroke-width:3}
+.flow{stroke-dasharray:7 4;animation:move .6s linear infinite}
+@keyframes move{to{stroke-dashoffset:-22}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.browser{border:2px solid var(--blue);border-radius:11px;overflow:hidden}
+#url{display:flex;align-items:center;gap:12px;background:var(--soft);padding:9px 14px;font:12px var(--mono)}
+#url:before{content:"•••";letter-spacing:3px;color:var(--blue)}
+nav,.tools,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{padding:13px 16px}
+nav b{margin-right:auto}
+nav button[aria-pressed=true],.current{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,var(--paper))}
+#slot{margin:0 16px 16px;min-height:136px;display:grid;place-content:center;text-align:center;padding:12px;border:1.5px dashed var(--tone);border-radius:6px;background:color-mix(in srgb,var(--tone) 4%,var(--paper));font-size:14px}
+#slot strong{font-size:19px;display:block}
+#slot button{justify-self:center;margin-top:8px}
+#slot.error{--tone:var(--bad)}
+.tools{margin:18px 0 12px}
+#total{margin-right:auto;font-weight:650}
+ol{display:grid;grid-template-columns:repeat(5,1fr);padding:0;list-style:none;gap:4px;margin:0 0 10px}
+li{border-top:3px solid var(--line);padding:8px 5px;font-size:13px;font-weight:600}
+li small{display:block;font-weight:400}
+.done{border-color:var(--tone)}
+#report{min-height:3em;font-size:14px}
+.note{font-size:13px;margin-top:10px}
+.term{display:grid;grid-template-columns:155px 1fr;gap:12px;border-top:1px solid var(--line);padding:14px 0}
+.term b{font:600 15px var(--mono)}
+.term small{display:block;margin:6px 0 2px}
+.term code{display:block;background:var(--soft);padding:7px 10px;border-radius:5px;font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;font-size:14px}
+[hidden]{display:none!important}
+.when{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.when div{border-top:3px solid var(--blue);padding:8px 5px;font-size:14px}
+.when b{display:block}
+.versions{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.versions dl{display:grid;grid-template-columns:1fr 1fr;margin:0}
+.versions dl div{padding:12px 16px}
+.versions dl div+div{border-left:1px solid var(--line)}
+.versions dt{font-size:13px}
+.versions dd{margin:2px 0 0;font:600 14px var(--mono);color:color-mix(in srgb,var(--green) 60%,var(--ink))}
+#update{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--blue) 9%,var(--paper));font-size:14px}
+#update b{margin-right:auto}
+#release-report{min-height:3em;margin:10px 0;font-size:14px}
+@media(max-width:590px){
+.sources{gap:4px}.source{font-size:14px}.source small{letter-spacing:-.6px}
+nav{padding:10px;gap:5px}button{padding:8px}nav b{font-size:14px}
+#slot{margin:0 10px 10px}#url{gap:5px;padding:9px 6px}
+.tools{gap:5px}#total{flex-basis:100%}
+ol{grid-template-columns:1fr;gap:2px}
+li{display:flex;justify-content:space-between;border:0;border-left:3px solid var(--line);padding:4px 9px}
+.term{grid-template-columns:1fr;gap:4px}
+.when{grid-template-columns:1fr;gap:4px}
+.versions dl div{padding:10px}
+.versions dd{font-size:12px}
+}
+</style>
+<main>
+<h1>One page, three React apps</h1>
+<p>Open a remote to see how RWD Explorer puts the page together in your browser.</p>
+<div class="sources"></div>
+<svg viewBox="0 0 600 42" preserveAspectRatio="none" aria-hidden="true">
+<path class="s" d="M97 0V20H280V42"/>
+<path class="c" d="M300 0V42"/>
+<path class="q" d="M503 0V20H320V42"/>
+</svg>
+<section class="browser" aria-label="Simulated browser">
+<div id="url"></div>
+<nav class="s"><b>Shell</b><button class="c">Cohorts</button><button class="q">Query</button></nav>
+<div id="slot"></div>
+</section>
+<div class="tools">
+<span id="total"></span>
+<label><input type="checkbox" id="auto" checked> Auto</label>
+<button id="next">Step</button><button id="replay">Replay</button>
+</div>
+<ol>
+<li>1 · Address<small>Register</small></li>
+<li>2 · remoteEntry.js<small>~23 KB</small></li>
+<li>3 · Helpers<small>~80 KB</small></li>
+<li>4 · App<small>~20 KB</small></li>
+<li>5 · Mount<small>Render</small></li>
+</ol>
+<div id="report" role="status" aria-live="polite"></div>
+<p class="note">Simulation only. Sizes illustrate a first Query load. Step pauses playback. Replay starts a fresh load. Server switches simulate a page reload, clearing memory. A running app can survive its server going down.</p>
+<h2>What crosses the boundary?</h2>
+<p>The shell owns sign-in, the header, navigation, theme and language. Its build contains neither remote. At run time it supplies one shared copy of React and React DOM.</p>
+<p>Each remote gets five props. <code>db</code> is the signed-in Supabase client. <code>language</code> sets the locale. For <code>/cohorts/3</code>, <code>base</code> is <code>/cohorts</code> and <code>path</code> is <code>/3</code>. Call <code>navigate</code> to change the path.</p>
+<small>packages/shared/src/contract.ts · RemoteProps</small>
+<h2>How does a new version arrive?</h2>
+<p><b>The version is set at build time and found at run time.</b> Each app owns its own. There is no version number, and nothing about it is in the database.</p>
+<div class="when">
+<div><b>Build</b>Files are named after their content. New code gets a new name, and <code>remoteEntry.js</code> lists it.</div>
+<div><b>Deploy</b>The files go to that app's own server. The shell is not rebuilt.</div>
+<div><b>Run time</b>The shell asks the server for <code>remoteEntry.js</code> and gets what is there now.</div>
+</div>
+<p>An open page keeps the version it loaded. Release a new Cohorts to see it.</p>
+<div class="versions">
+<div id="update" hidden><b>A new version of Cohorts is available.</b><button id="later">Later</button><button id="reload">Reload</button></div>
+<dl><div><dt>On the server, localhost:3001</dt><dd id="served"></dd></div><div><dt>In your open page</dt><dd id="running"></dd></div></dl>
+</div>
+<div class="tools" style="margin-bottom:0"><button id="release">Release a new Cohorts</button></div>
+<div id="release-report" role="status" aria-live="polite">Both are the same version.</div>
+<p>The shell checks once a minute, and when you come back to the tab. It never reloads by itself, because a reload clears query results.</p>
+<small>apps/shell/src/versions.ts</small>
+<div class="term" style="display:block;border:0;padding:4px 0 0"><code>const hasNewVersion = (app: WatchedApp) =&gt; app.latest !== app.running</code></div>
+<p class="note">An old shell can meet a new remote, so the five props must stay compatible. Adding an optional one is safe. Renaming or removing one can break the page.</p>
+<h2>Four words in the code</h2>
+<div class="term s"><b>host</b><div>The shell chooses a remote and renders it in the page.
+<small>apps/shell/src/App.tsx</small><code>&lt;RemoteView key={route.name} name={route.name}</code></div></div>
+<div class="term c"><b>remote</b><div>Each app has its own build and container. Open either remote directly at its address above to run it with its own React.
+<small>apps/cohorts/vite.config.ts</small><code>appConfig('cohorts', 3001, { './App': './src/App.tsx' })</code></div></div>
+<div class="term q"><b>exposes</b><div>Query makes a local component available under the public name <code style="display:inline;padding:0">./App</code>. Cohorts uses the same name.
+<small>apps/query/vite.config.ts</small><code>appConfig('query', 3002, { './App': './src/App.tsx' })</code>
+<small>vite.shared.ts</small><code>...(exposes ? { exposes } : {}),</code></div></div>
+<div class="term s"><b>remoteEntry.js</b><div>Module Federation publishes a small JavaScript index. It tells the browser what the remote offers and how to load its files.
+<small>vite.shared.ts</small><code>filename: 'remoteEntry.js',</code>
+<small>apps/shell/src/remotes.ts</small><code>const module = await loadRemote&lt;RemoteModule&gt;(`${name}/App`)</code></div></div>
+<h2>How is this like microservices?</h2>
+<p>Both split a system into independently deployable parts. Microservices provide backend capabilities through APIs. Micro-frontends provide pieces of UI that the browser joins on one page.</p>
+<footer><b>Separate data paths</b><br>Cohorts → Supabase directly from the browser<br>Query → API on port 3003 → Jupyter kernel → the same database<p>These are backend choices. Either UI could change its data path without changing how the shell loads it.</p></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const names=['Shell','Cohorts','Query'], up=[true,true,true], cache=new Set()
+const auto=$('#auto'), slot=$('#slot'), next=$('#next'), replay=$('#replay')
+let app=0, step=0, timer, failed=false, hit=false, attempt=0
+$('.sources').innerHTML=names.map((n,i)=>`<div class="source ${'scq'[i]}"><b>${n}</b><small>${i?'Remote':'Host'}</small><small>localhost:300${i}</small><button role="switch" aria-label="${n} server" aria-checked="true"><i></i>Online</button></div>`).join('')
+function render(){
+ clearTimeout(timer)
+ const n=names[app], tone='scq'[app], live=up[0], route=app?'/'+n.toLowerCase():'/'
+ const messages=['Choose Cohorts or Query. The shell stays in place as you switch apps.',
+ 'Register '+n+' at http://localhost:300'+app+'/remoteEntry.js?attempt='+attempt,
+ 'Read the index to find ./App and its files.',
+ 'Load the helper modules that connect the remote to the shared runtime.',
+ 'Download the component code from localhost:300'+app+'.',
+ 'Render '+n+' inside the shell with five props. The module stays in memory.']
+ let message=messages[step], title=app?n+' · '+['','Registering','Reading index','Loading helpers','Loading App','Mounted'][step]:'Remote slot'
+ let detail=step===5?'db · language · base · path · navigate':'The shell supplies React.'
+ if(hit) message=n+' is already in memory. RemoteView reuses the module. No remote files requested.'
+ if(failed){title=n+' unavailable';detail='Could not fetch remoteEntry.js.';message='Only this slot failed. Try the other remote or restore '+n+'.'}
+ if(!live){title='Cannot reach localhost:3000';detail='The shell could not start.';message='Standalone apps online: '+(names.slice(1).filter((_,i)=>up[i+1]).join(', ')||'none')+'.'}
+ $('#url').textContent='http://localhost:3000'+route
+ $('nav').hidden=!live
+ all('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',app===i+1))
+ slot.className=failed||!live?'error':tone
+ slot.innerHTML='<strong>'+title+'</strong>'+detail+(failed&&live?'<button>Retry</button>':'')
+ if(failed&&live) $('#slot button').onclick=()=>{openApp(app);(failed?$('#slot button'):next).focus()}
+ all('path').forEach((p,i)=>{
+ p.classList.toggle('active',live&&up[i]&&(i===0||i===app&&!hit))
+ p.classList.toggle('flow',i===app&&step>1&&step<5&&!failed&&auto.checked)
+ })
+ $('ol').className=tone
+ all('li').forEach((li,i)=>{
+ li.className=hit||!live?'':i+1===step?'current':i<step?'done':''
+ if(i+1===step&&!hit)li.setAttribute('aria-current','step')
+ else li.removeAttribute('aria-current')
+ })
+ $('#total').textContent=!live?'Host offline':hit?'From memory · 0 KB':failed?'Load failed':!app?'Remote code':app===2?n+' · '+(step<2?'0':'~'+[0,0,23,103,123,123][step])+' KB':n+' · '+Math.min(3,Math.max(0,step-1))+' / 3 downloads'
+ $('#report').textContent=title+' — '+message
+ next.disabled=replay.disabled=!live||!app
+ if(live&&app&&!failed&&step<5&&auto.checked)timer=setTimeout(advance,1250)
+}
+function openApp(i,fresh=false){
+ app=i
+ if(fresh)cache.delete(i)
+ hit=cache.has(i)
+ failed=false
+ step=!up[0]||!app?0:hit?5:1
+ if(step===1)attempt++
+ render()
+}
+function advance(){
+ if(step===5||failed)return openApp(app,true)
+ step++
+ failed=step===2&&!up[app]
+ if(step===5)cache.add(app)
+ render()
+}
+all('nav button').forEach((b,i)=>b.onclick=()=>openApp(i+1))
+all('.source button').forEach((b,i)=>b.onclick=()=>{
+ up[i]=!up[i]
+ b.setAttribute('aria-checked',up[i])
+ b.innerHTML='<i></i>'+(up[i]?'Online':'Offline')
+ cache.clear()
+ attempt=0
+ openApp(i||app)
+ if(up[0]&&app&&!up[app])advance()
+})
+auto.onchange=render
+next.onclick=()=>{auto.checked=false;advance()}
+replay.onclick=()=>openApp(app,true)
+render()
+
+// Releases: file names are examples of the kind a build makes.
+const builds=['App-BEUF5m5q.js','App-Dk3vT9xa.js','App-Q7nLw2Ze.js','App-hR80cYpM.js']
+let served=0, running=0
+function versions(text,banner){
+ $('#served').textContent=builds[served]
+ $('#running').textContent=builds[running]
+ $('#update').hidden=!banner
+ if(text)$('#release-report').textContent=text
+}
+$('#release').onclick=()=>{served=(served+1)%builds.length;if(served===running)served=(served+1)%builds.length;versions('Only Cohorts was built and deployed. Your page still runs the old code, even if you switch to Query and back. At its next check, the shell sees a different remoteEntry.js and shows the banner.',true)}
+$('#later').onclick=()=>{versions('Nothing changed on your page. The banner stays away until the next release.',false);$('#release').focus()}
+$('#reload').onclick=()=>{running=served;versions('The page asked for remoteEntry.js again and got the new file name. Both are the same version.',false);$('#release').focus()}
+versions()
+</script>
+</html>

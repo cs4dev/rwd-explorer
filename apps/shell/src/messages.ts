@@ -25,7 +25,11 @@ export const messages = defineMessages({
     retry: 'Try again',
     notFound: 'Page not found',
     notFoundHint: 'There is nothing at this address.',
-    goHome: 'Go to cohorts'
+    goHome: 'Go to cohorts',
+    newVersion: 'A new version of {app} is available.',
+    newVersionHint: 'Reloading keeps your filter and SQL, but clears query results.',
+    later: 'Later',
+    reload: 'Reload'
   },
   de: {
     cohorts: 'Kohorten',
@@ -51,7 +55,11 @@ export const messages = defineMessages({
     retry: 'Erneut versuchen',
     notFound: 'Seite nicht gefunden',
     notFoundHint: 'Unter dieser Adresse gibt es nichts.',
-    goHome: 'Zu den Kohorten'
+    goHome: 'Zu den Kohorten',
+    newVersion: 'Eine neue Version von „{app}“ ist verfügbar.',
+    newVersionHint: 'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.',
+    later: 'Später',
+    reload: 'Neu laden'
   },
   es: {
     cohorts: 'Cohortes',
@@ -77,6 +85,10 @@ export const messages = defineMessages({
     retry: 'Reintentar',
     notFound: 'Página no encontrada',
     notFoundHint: 'No hay nada en esta dirección.',
-    goHome: 'Ir a las cohortes'
+    goHome: 'Ir a las cohortes',
+    newVersion: 'Hay una nueva versión de {app}.',
+    newVersionHint: 'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.',
+    later: 'Más tarde',
+    reload: 'Recargar'
   }
 })

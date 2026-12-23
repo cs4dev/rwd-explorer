@@ -5,6 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-version" content="1.1">
 <meta name="mockup-files" content="All screens=index.html; Clinical researcher=index-clinical-researcher.html; Data analyst=index-data-analyst.html; Hiring reviewer=index-hiring-reviewer.html">
 <meta name="persona" content="hiring-reviewer">
 <title>Mockup — RWD Explorer · Hiring reviewer</title>
@@ -164,6 +165,15 @@ theme.apply()
   .in-query table {font:14px var(--mono)}
   .in-query .row:not(:has(input)) {background:none;box-shadow:none}
   .states {font-size:13px}
+  /* A new version was released while this page was open. A strip across the top of the content. */
+  .update {position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;margin:-38px -40px 8px;padding:12px 40px;background:var(--tint);border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,var(--surface))}
+  .update[hidden] {display:none}
+  .update svg {flex:none;color:var(--accent)}
+  .update div {margin-right:auto} .update strong {display:block}
+  .update p {color:var(--muted);font-size:14px}
+  .update .btn {flex:none;min-height:36px}
+  .browse .update {grid-column:1/-1}
+  .browse.on:has(.update) {grid-template-rows:auto auto 1fr auto}
 </style>
 </head>
 <body data-device="desktop">
@@ -223,7 +233,7 @@ theme.apply()
       <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td></tr>
       <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td></tr>
     </table>
-    <div class="states">Review only, other states: <button class="link">no such condition</button><button class="link">data service down</button><button class="link" data-goto="panel-unavailable">Cohorts app not running</button></div>
+    <div class="states">Review only, other states: <button class="link">no such condition</button><button class="link">data service down</button><button class="link" data-goto="panel-unavailable">Cohorts app not running</button><button class="link" data-goto="cohorts-update" data-changed="1.1">new version released</button></div>
   </section>
 
   <section class="in-cohorts" data-screen="cohorts-filtered" data-personas="clinical-researcher hiring-reviewer" data-title="Cohorts, filtered by condition" data-desc="Each cohort now shows how many of its people ever had the chosen condition.">
@@ -232,6 +242,22 @@ theme.apply()
       <div class="choices"></div><button class="btn quiet" data-goto="cohorts">Clear condition</button></aside>
     <table>
       <tr><th>Cohort</th><th>Who is in it</th><th class="num">People</th><th class="num">Ever had acute bronchitis</th></tr>
+      <tr data-goto="cohort-detail"><td><strong>GI bleed</strong></td><td class="muted">First gastrointestinal hemorrhage</td><td class="num">479</td><td class="num">452 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Celecoxib</strong></td><td class="muted">First exposure to celecoxib</td><td class="num">1,844</td><td class="num">1,741 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td><td class="num">802 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td><td class="num">2,543 (94%)</td></tr>
+    </table>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohorts-update" data-personas="clinical-researcher hiring-reviewer" data-title="New version while on Cohorts" data-desc="A new version was released while the page was open. Reload now, or carry on and do it later.">
+    <div class="update" role="status" data-changed="1.1"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
+      <div><strong>A new version of Cohorts is available.</strong><p>Reloading keeps your filter and SQL, but clears query results.</p></div>
+      <button class="btn quiet" data-later data-interactive>Later</button><button class="btn" data-goto="cohorts-filtered">Reload</button></div>
+    <h1>Cohorts</h1>
+    <aside class="picker"><label>Condition<input class="field" placeholder="Name or concept ID" type="search"></label>
+      <div class="choices"></div><button class="btn quiet" data-goto="cohorts">Clear condition</button></aside>
+    <table>
+      <tr><th>Cohort</th><th>Who is in it</th><th class="num">People</th><th class="num">People with acute bronchitis</th></tr>
       <tr data-goto="cohort-detail"><td><strong>GI bleed</strong></td><td class="muted">First gastrointestinal hemorrhage</td><td class="num">479</td><td class="num">452 (94%)</td></tr>
       <tr data-goto="cohort-detail"><td><strong>Celecoxib</strong></td><td class="muted">First exposure to celecoxib</td><td class="num">1,844</td><td class="num">1,741 (94%)</td></tr>
       <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td><td class="num">802 (94%)</td></tr>
@@ -276,7 +302,7 @@ group by c.concept_name
 order by people desc</pre>
     <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span class="muted">⌘ / Ctrl + Enter</span></div>
     <div class="note"><p>Results appear here.</p></div>
-    <div class="states">Review only, other states: <button class="link">SQL mistake</button><button class="link">tries to change data</button><button class="link">query service down</button><button class="link" data-goto="ask-unavailable">no Claude API key</button></div>
+    <div class="states">Review only, other states: <button class="link">SQL mistake</button><button class="link">tries to change data</button><button class="link">query service down</button><button class="link" data-goto="ask-unavailable">no Claude API key</button><button class="link" data-goto="query-update" data-changed="1.1">new version released</button></div>
   </section>
 
   <section class="in-query" data-screen="ask-draft" data-personas="clinical-researcher hiring-reviewer" data-title="Review the drafted SQL" data-desc="Read what the draft does before running it. Nothing has run yet.">
@@ -330,6 +356,25 @@ order by condition_start_date</pre>
       <tr><td class="num">1204</td><td class="num">4112343</td><td>1909-05-30</td></tr>
       <tr><td class="num">4418</td><td class="num">40481087</td><td>1909-06-18</td></tr>
       <tr><td class="num">287</td><td class="num">260139</td><td>1909-09-02</td></tr>
+    </table>
+  </section>
+
+  <section class="in-query" data-screen="query-update" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="New version while on Query" data-desc="Results are on screen, so nothing reloads by itself. The strip says what a reload clears.">
+    <div class="update" role="status" data-changed="1.1"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
+      <div><strong>A new version of Query is available.</strong><p>Reloading keeps your filter and SQL, but clears query results.</p></div>
+      <button class="btn quiet" data-later data-interactive>Later</button><button class="btn" data-goto="query">Reload</button></div>
+    <h1>Query</h1>
+<pre class="sql" contenteditable data-interactive>select c.concept_name, count(distinct co.person_id) as people
+from condition_occurrence co
+join concept c on c.concept_id = co.condition_concept_id
+group by c.concept_name
+order by people desc</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span role="status">80 rows · First 3 shown · 0.8 s</span></div>
+    <table>
+      <tr><th>concept_name</th><th class="num">people</th></tr>
+      <tr><td>Osteoarthritis</td><td class="num">2694</td></tr>
+      <tr><td>Viral sinusitis</td><td class="num">2686</td></tr>
+      <tr><td>Acute viral pharyngitis</td><td class="num">2606</td></tr>
     </table>
   </section>
 
@@ -653,6 +698,9 @@ if(retrySearch)retrySearch.oninput=()=>{
   mockup.go('cohorts')
   requestAnimationFrame(()=>search.focus())
 }
+// "Later" hides the strip and changes nothing else. Opening the screen again brings it back, for review.
+document.querySelectorAll('[data-later]').forEach(b=>b.onclick=()=>{b.closest('.update').hidden=true})
+addEventListener('hashchange',()=>document.querySelectorAll('.update').forEach(u=>u.hidden=false))
 const query=screen('query'), running=screen('query-running'), result=screen('query-result')
 const editor=page=>page.querySelector('.sql')
 const original=editor(query).textContent, limited=editor(result).textContent
@@ -711,7 +759,9 @@ const words = {
     'Stop':'Stoppen','This result was cut off at 1,000 rows. Add a filter or an aggregate to see the rest.':'Dieses Ergebnis wurde nach 1.000 Zeilen abgeschnitten. Filtern oder aggregieren Sie, um den Rest zu sehen.',
     'The database rejected this query.':'Die Datenbank hat diese Abfrage abgelehnt.','Queries can only read data. Nothing was changed.':'Abfragen dürfen Daten nur lesen. Es wurde nichts geändert.','The query service is not running.':'Der Abfragedienst läuft nicht.',
     'Your SQL is kept. Start the kernel with':'Ihr SQL bleibt erhalten. Starten Sie den Kernel mit',', then run again.':' und führen Sie die Abfrage erneut aus.',
-    'The Cohorts app did not load.':'Die App „Kohorten“ wurde nicht geladen.','It is served separately and nothing answered at its address. Start it with':'Sie wird getrennt bereitgestellt und war unter ihrer Adresse nicht erreichbar. Starten Sie sie mit','. The Query app still works.':'. Die App „Abfrage“ funktioniert weiterhin.'
+    'The Cohorts app did not load.':'Die App „Kohorten“ wurde nicht geladen.','It is served separately and nothing answered at its address. Start it with':'Sie wird getrennt bereitgestellt und war unter ihrer Adresse nicht erreichbar. Starten Sie sie mit','. The Query app still works.':'. Die App „Abfrage“ funktioniert weiterhin.',
+    'A new version of Cohorts is available.':'Eine neue Version von „Kohorten“ ist verfügbar.','A new version of Query is available.':'Eine neue Version von „Abfrage“ ist verfügbar.',
+    'Reloading keeps your filter and SQL, but clears query results.':'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.','Later':'Später','Reload':'Neu laden'
   },
   es: {
     'Synthetic OMOP dataset':'Conjunto de datos OMOP sintético','2,694 people':'2694 personas','80 recorded conditions':'80 diagnósticos','Synthetic OMOP':'OMOP sintético',
@@ -730,7 +780,9 @@ const words = {
     'Stop':'Detener','This result was cut off at 1,000 rows. Add a filter or an aggregate to see the rest.':'Este resultado se cortó en 1000 filas. Añada un filtro o una agregación para ver el resto.',
     'The database rejected this query.':'La base de datos rechazó esta consulta.','Queries can only read data. Nothing was changed.':'Las consultas solo pueden leer datos. No se ha modificado nada.','The query service is not running.':'El servicio de consultas no está en marcha.',
     'Your SQL is kept. Start the kernel with':'Su SQL se conserva. Inicie el kernel con',', then run again.':' y vuelva a ejecutarlo.',
-    'The Cohorts app did not load.':'La aplicación Cohortes no se cargó.','It is served separately and nothing answered at its address. Start it with':'Se sirve por separado y no hubo respuesta en su dirección. Iníciela con','. The Query app still works.':'. La aplicación Consulta sigue funcionando.'
+    'The Cohorts app did not load.':'La aplicación Cohortes no se cargó.','It is served separately and nothing answered at its address. Start it with':'Se sirve por separado y no hubo respuesta en su dirección. Iníciela con','. The Query app still works.':'. La aplicación Consulta sigue funcionando.',
+    'A new version of Cohorts is available.':'Hay una nueva versión de Cohortes.','A new version of Query is available.':'Hay una nueva versión de Consulta.',
+    'Reloading keeps your filter and SQL, but clears query results.':'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.','Later':'Más tarde','Reload':'Recargar'
   }
 }
 // Text with values in it.

@@ -12,6 +12,16 @@
 .who { padding: 20px 4px 0; border-top: 1px solid var(--rail-line); color: var(--rail-ink); font-size: 13px; overflow-wrap: anywhere; }
 .rail .lang { border-color: transparent; background-color: var(--rail-deep); color: var(--rail-ink); }
 
+.content { display: flex; flex-direction: column; min-width: 0; }
+.content > .page { flex: 1; }
+.updates { position: sticky; top: 0; z-index: 2; }
+.update { display: flex; align-items: center; gap: 14px; padding: 12px 40px; background: var(--tint); border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.update svg { flex: none; color: var(--accent); }
+.update div { margin-right: auto; }
+.update strong { display: block; }
+.update p { color: var(--muted); font-size: 14px; }
+.update .btn { flex: none; min-height: 36px; }
+
 .theme { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 2px; min-width: 0; margin: 0; padding: 3px; border: 0; border-radius: 8px; background: var(--rail-deep); }
 .theme legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .theme label { position: relative; display: block; cursor: pointer; }

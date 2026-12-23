@@ -4,6 +4,7 @@ import { messages } from './messages.ts'
 import { remotes, type RemoteName } from './remotes.ts'
 import { RemoteView } from './RemoteView.tsx'
 import { match, useAddress } from './routes.ts'
+import { UpdateBanner } from './UpdateBanner.tsx'
 
 const icons: Record<RemoteName, string> = {
   cohorts: 'M10 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M1 17a6 6 0 0 1 12 0M13 3a3 3 0 0 1 0 6m1 2q5 1 5 6',
@@ -44,11 +45,14 @@ export function App({ db }: { db: Db }) {
           <button onClick={() => void db.auth.signOut({ scope: 'local' })}>{t('signOut')}</button>
         </div>
       </div>
-      <main className="page">
-        {route.page === 'remote'
-          ? <RemoteView key={route.name} name={route.name} db={db} language={language} base={route.base} path={route.path} navigate={path => go(addressOf(route.base, path))} />
-          : <><h1>{t('notFound')}</h1><Note title={t('notFoundHint')} /><Link href="/cohorts" go={() => go('/cohorts')}>{t('goHome')}</Link></>}
-      </main>
+      <div className="content">
+        <UpdateBanner language={language} />
+        <main className="page">
+          {route.page === 'remote'
+            ? <RemoteView key={route.name} name={route.name} db={db} language={language} base={route.base} path={route.path} navigate={path => go(addressOf(route.base, path))} />
+            : <><h1>{t('notFound')}</h1><Note title={t('notFoundHint')} /><Link href="/cohorts" go={() => go('/cohorts')}>{t('goHome')}</Link></>}
+        </main>
+      </div>
     </div>
   )
 }

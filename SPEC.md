@@ -1,8 +1,10 @@
-# SPEC — RWD Explorer (v1, FROZEN 2026-12-23)
+# SPEC — RWD Explorer (v1.1, FROZEN 2026-12-23)
 
 > The only source of truth for scope + behavior. Changes require a version bump
 > (v1 → v1.1 …) with the changed sections listed — never an edit-in-place during
 > implementation (RULES R2).
+>
+> **v1.1** (2026-12-23, task T-001): the shell offers a reload when a newer version is released. Changed: §2 item 9, §4 item 7, §8 AC-17.
 
 ## §1 Purpose
 RWD Explorer is a small open-source web app for exploring a sample dataset in the OMOP common data model. A signed-in user browses cohorts, filters them by condition, runs read-only SQL through a Jupyter kernel, and can ask Claude to draft that SQL from a plain-English question. It is a learning capstone: a miniature of how a real-world-data analytics platform is put together.
@@ -17,6 +19,7 @@ In scope:
 6. Shell that composes both micro-frontends with Module Federation.
 7. Light, dark and system theme. English, German and Spanish interface.
 8. Docker images, README, public repository.
+9. A banner that offers a reload when a newer version of the shell or an opened micro-frontend is released.
 
 Out of scope: saving or editing cohorts, result charts, query history, schema browser, export, cloud deployment, mobile layout, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
 
@@ -33,6 +36,7 @@ Out of scope: saving or editing cohorts, result charts, query history, schema br
 4. **One access policy.** SQL from the query panel runs as the same `authenticated` role as Supabase requests, so the same row-level security applies.
 5. **Query run.** One statement per run. Rows stream as they are read. At most 1,000 rows are returned, and a cut-off is reported. A run ends after 30 s at the latest. Stop cancels the statement in the database, not only in the browser.
 6. **Drafts never run by themselves.** A draft reaches the kernel only through the same Run action as hand-written SQL.
+7. **Releases.** Each app's version is the files its own server has now. No version number is stored anywhere. While the page is open, the shell compares each opened app's entry file with the one it loaded: every minute while the tab is visible, and on returning to the tab. The page never reloads by itself. A server that does not answer is not a new version.
 
 ## §5 API surface
 All under the API service. Every route except `/health` requires a valid Supabase access token.
@@ -67,6 +71,7 @@ Mockup `docs/mockups/index.html` and this plan approved by the owner on 2026-12-
 - AC-14 A fresh clone runs in Docker by following the README. [non-visual]
 - AC-15 Light, dark and system theme can be chosen and are remembered. [screen: cohorts, query]
 - AC-16 The interface is complete in English, German and Spanish; a missing translation fails the gate. [screen: sign-in, cohorts, query]
+- AC-17 When the shell or an opened micro-frontend has a newer version, a banner names it and offers Reload and Later. Reload brings the new version and keeps the sign-in, filter and SQL. Later hides it until the next release. [screen: cohorts-update, query-update]
 
 `bash harness/validate.sh` exiting 0 is the final criterion.
 
