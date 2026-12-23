@@ -1,0 +1,36 @@
+# dev-map — RWD Explorer
+
+> Read before writing code. Whoever changes the code keeps this current.
+
+## Layout
+```
+apps/shell       :3000  sign-in, navigation, theme, language; loads the two apps below at run time
+apps/cohorts     :3001  cohort list, condition filter, cohort detail
+apps/query       :3002  SQL editor, streamed results, Ask Claude
+packages/shared         contract, base styles, translation helper, sign-in form, standalone host
+services/api     :3003  checks the Supabase token, runs SQL in the kernel, asks Claude
+services/kernel  :8888  Jupyter Kernel Gateway (this machine only)
+services/web            one Dockerfile and nginx config for the three apps
+supabase         :54321 migrations and config; Postgres on :54322
+scripts                 init.sh (setup), load-omop.sh (sample data), create-demo-user.mjs
+tests/db, tests/e2e     need the running stack; component tests sit in each app's test/ folder
+vite.shared.ts          the one build setup, including what may reach a browser
+```
+
+## Where things live
+- **Shell and app contract:** `packages/shared/src/contract.ts`. An app gets a signed-in client, language, its base address, its own path and a way to navigate. Add to it only when both sides need it.
+- **Loading an app:** `apps/shell/src/remotes.ts` (addresses, retry) and `RemoteView.tsx` (failure and crash messages). The shell's build has no reference to either app.
+- **Who is in a cohort, and every count:** `supabase/migrations/*_cohorts.sql`. `apps/cohorts/src/data.ts` only asks. Do not count people in TypeScript.
+- **Who may read:** `supabase/migrations/*_access.sql`. The query panel uses the role `query_reader`, which switches to `authenticated`, so both paths meet the same policies.
+- **Running SQL:** `services/api/src/kernel.ts` (kernel pool, stop, time limit) → `services/kernel/rwd_query.py` (one statement, batches of rows) → `apps/query/src/api.ts` (reads the stream).
+- **Claude prompt and answer format:** `services/api/src/ask.ts`. It returns text. It has no way to run anything.
+- **Styles:** tokens and common parts in `packages/shared/src/base.css`. Each app adds its own in `styles.css`, rendered as a `<style>` tag so it works in the shell and alone.
+- **Generated:** `packages/shared/src/database.types.ts`, by `npm run types` after a migration.
+
+## Conventions
+- New table: enable row-level security, add a select policy and grant select to `authenticated` in the same migration, and add it to `tests/db/access.test.ts`.
+- New text: add the key in all three languages in that app's `messages.ts`. A missing one fails the type check.
+- New setting: add it to `.env.example`. `npm run setup` copies it into an existing `.env`. Only names starting `PUBLIC_`, plus the two Supabase ones, reach a browser.
+- Postgres sends rows in 8 KB pieces, so a few narrow rows from a slow query can arrive together.
+- Name the acceptance criterion in the test title (`AC-5: …`). The gate checks that each has one.
+- Run `bash harness/validate.sh` before calling anything done.

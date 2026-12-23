@@ -1,0 +1,52 @@
+{
+  "name": "rwd-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/api"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "bash scripts/init.sh",
+    "types": "supabase gen types typescript --local --schema public > packages/shared/src/database.types.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "concurrently --group --kill-others-on-fail \"npm:build:*\"",
+    "build:shell": "npm run build -w @rwd/shell",
+    "build:cohorts": "npm run build -w @rwd/cohorts",
+    "build:query": "npm run build -w @rwd/query",
+    "dev": "docker compose up -d --build kernel && concurrently --names api,shell,cohorts,query \"npm run dev -w @rwd/api\" \"npm run dev -w @rwd/shell\" \"npm run dev -w @rwd/cohorts\" \"npm run dev -w @rwd/query\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@module-federation/vite": "^1.26.2",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "pg": "^8.23.1",
+    "supabase": "^3.8.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

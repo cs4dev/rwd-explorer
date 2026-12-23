@@ -1,0 +1,15 @@
+.tag { display: inline-block; margin-left: 16px; padding: 5px 10px; border-radius: 20px; vertical-align: middle; font: 600 13px/1.4 system-ui; letter-spacing: 0; background: var(--tint); color: var(--accent); }
+
+.ask { display: flex; align-items: end; gap: 12px; padding: 16px 20px; }
+.ask label { flex: 1; color: var(--accent); }
+.ask .field { color: var(--ink); }
+
+.sql { display: block; width: 100%; min-height: 185px; max-height: 50vh; field-sizing: content; resize: vertical; padding: 20px 24px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--ink); font: 400 15px/1.7 var(--mono); tab-size: 2; }
+.sql.draft { border: 1px dashed var(--accent); }
+.sql:focus-visible { outline-offset: 0; }
+
+.scroll { overflow: auto; max-height: 65vh; }
+.scroll table { box-shadow: none; overflow: visible; font: 14px/1.5 var(--mono); }
+.scroll th { position: sticky; top: 0; background: var(--surface); font: 600 13px/1.5 var(--mono); }
+.scroll td { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 8ch; max-width: 60ch; }

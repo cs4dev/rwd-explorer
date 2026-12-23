@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+data/
+supabase/.temp/
+supabase/.branches/
+.vite/
+.__mf__temp/

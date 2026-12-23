@@ -1,0 +1,23 @@
+# CI defines no checks of its own. It prepares the machine, then runs the same gate as local work.
+name: harness-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest # has Docker and Chrome
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      # The same setup a person runs: .env, packages, Supabase, sample data, demo account.
+      - run: bash scripts/init.sh
+      - name: Master validation gate
+        run: bash harness/validate.sh

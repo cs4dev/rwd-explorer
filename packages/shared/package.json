@@ -1,0 +1,21 @@
+{
+  "name": "@rwd/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./standalone": "./src/Standalone.tsx",
+    "./base.css": "./src/base.css"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}

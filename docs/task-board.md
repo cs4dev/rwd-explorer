@@ -1,0 +1,26 @@
+# Task Board — RWD Explorer
+
+> Requirement-side registry. Active tasks, current stage, linked docs, delivery conclusions.
+> Maintained by the PM. **Append-only**: never remove or reorder entries — only update
+> stage/status. ONE task active at a time.
+
+## Tracks
+`solo: dev(gate) → done` · `fast: [mockup] → spec → dev → review∥qa → done` · `full: [mockup] → design → dev → review∥qa → done`
+`[mockup]` = every fast/full task that adds or changes a screen or flow (GUI projects): personas named first (step 0), then a static-HTML mockup the human approves before any spec, design, or code.
+
+## Active
+_None._
+
+## Bugs spotted (not yet tasks)
+<!-- Any role that finds an out-of-scope bug logs it here IMMEDIATELY (via the PM),
+     then keeps working its task. Each entry graduates to a T-00X or gets closed. -->
+_None._
+
+## Done
+(per task: Stage / Delivered / Artifacts docs/tasks/<id>/ / Lesson captured)
+
+### T-000 — v1 build (2026-12-23)
+- **Stage:** built locally, not published. Publishing waits for the owner's go-ahead (SPEC §8).
+- **Delivered:** milestones 1 to 5 of the brief: data and access, cohorts app, query app and kernel, shell, Claude helper, Docker, README.
+- **Open:** no draft from the real Claude API has been seen yet (no key was available). German and Spanish have not been read by a native speaker.
+- **Lessons:** Postgres sends rows in 8 KB pieces. psycopg's `stream()` gives no column list for an empty result. The sample has 2,649 observation periods for people who are not in it.

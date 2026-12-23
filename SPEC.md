@@ -1,0 +1,78 @@
+# SPEC — RWD Explorer (v1, FROZEN 2026-12-23)
+
+> The only source of truth for scope + behavior. Changes require a version bump
+> (v1 → v1.1 …) with the changed sections listed — never an edit-in-place during
+> implementation (RULES R2).
+
+## §1 Purpose
+RWD Explorer is a small open-source web app for exploring a sample dataset in the OMOP common data model. A signed-in user browses cohorts, filters them by condition, runs read-only SQL through a Jupyter kernel, and can ask Claude to draft that SQL from a plain-English question. It is a learning capstone: a miniature of how a real-world-data analytics platform is put together.
+
+## §2 Scope (v1)
+In scope:
+1. Supabase in Docker, loaded with the Eunomia GiBleed sample (OMOP CDM 5.3), with row-level security.
+2. Sign-in with a seeded, read-only demo account.
+3. Cohorts micro-frontend: cohort list, condition filter, cohort detail.
+4. Query micro-frontend: SQL editor, execution in a Jupyter kernel, streamed results, stop.
+5. AI helper: question → SQL draft the user reviews before running.
+6. Shell that composes both micro-frontends with Module Federation.
+7. Light, dark and system theme. English, German and Spanish interface.
+8. Docker images, README, public repository.
+
+Out of scope: saving or editing cohorts, result charts, query history, schema browser, export, cloud deployment, mobile layout, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
+
+## §3 Domain model
+- OMOP tables, in schema `public`, columns as in CDM 5.3: `person`, `observation_period`, `visit_occurrence`, `condition_occurrence`, `observation`, `drug_exposure`, `drug_era`, `concept`, `cohort_definition`, `cohort`.
+- A *cohort* is a set of `person_id`s with a start and end date. Its definition is the SQL stored in `cohort_definition.cohort_definition_syntax`.
+- Counts are always **distinct people**, never records, unless the label says "rows".
+- Dates are shown as ISO 8601 (`YYYY-MM-DD`) in every language.
+
+## §4 Core behavior
+1. **Cohort build (FROZEN).** `build_cohorts()` executes each `cohort_definition_syntax` and is the only writer of `cohort`. Cohorts: 1 Celecoxib (first `drug_era` of concept 1118084), 2 Diclofenac (1124300), 3 GI bleed (first `condition_occurrence` of 192671), 4 NSAIDs (first `drug_era` of 1118084 or 1124300).
+2. **Condition count.** For cohort *c* and concept *k*: distinct people in *c* with any `condition_occurrence.condition_concept_id = k`, at any time. Share = count ÷ people in *c*, rounded to a whole percent.
+3. **Read-only.** The database refuses writes from every application role. Interface checks are a courtesy, never the control.
+4. **One access policy.** SQL from the query panel runs as the same `authenticated` role as Supabase requests, so the same row-level security applies.
+5. **Query run.** One statement per run. Rows stream as they are read. At most 1,000 rows are returned, and a cut-off is reported. A run ends after 30 s at the latest. Stop cancels the statement in the database, not only in the browser.
+6. **Drafts never run by themselves.** A draft reaches the kernel only through the same Run action as hand-written SQL.
+
+## §5 API surface
+All under the API service. Every route except `/health` requires a valid Supabase access token.
+- `GET /health` → `{ ok }`. No auth.
+- `GET /capabilities` → `{ ask: boolean }`. True when a Claude key is configured.
+- `POST /query` `{ sql }` → NDJSON events: `columns`, `rows`, then exactly one of `done { rowCount, truncated, elapsedMs }` or `error { kind: "sql" | "blocked" | "timeout" | "offline", message }`. Aborting the request cancels the query.
+- `POST /ask` `{ question, language }` → `{ sql, explanation }`.
+The browser reads cohorts directly from Supabase with the generated client. It never talks to the kernel gateway or to Claude.
+
+## §6 Constraints
+Languages: `en`, `de`, `es`. Row limit 1,000. Time limit 30 s. SQL length limit 20,000 characters. Question length limit 1,000 characters. Desktop width from 1280 px.
+
+## §7 Stack
+TypeScript, React, Module Federation, Supabase (PostgreSQL, Auth, PostgREST), Node, Jupyter Kernel Gateway with a Python kernel, Claude API, Docker.
+
+## §8 Acceptance criteria
+Mockup `docs/mockups/index.html` and this plan approved by the owner on 2026-12-23: "ok approve. Lets build it fully local first". Publishing the repository therefore waits for a separate go-ahead.
+
+- AC-1 One setup command starts Supabase in Docker and loads the sample: 2,694 people, 80 distinct recorded conditions. [non-visual]
+- AC-2 Four cohorts are built from the data with 1,844, 850, 479 and 2,694 people, and are listed. [screen: cohorts]
+- AC-3 Row-level security: a signed-out request reads no rows, a signed-in user can read, and nobody can insert, update or delete. [non-visual]
+- AC-4 The demo account signs in; a wrong password shows an error and keeps what was typed. [screen: sign-in, sign-in-error]
+- AC-5 Choosing a condition shows the people count and share per cohort, equal to direct SQL. [screen: cohorts-filtered]
+- AC-6 A cohort shows its size, share female, median age at entry, most common conditions and a paged people list. [screen: cohort-detail]
+- AC-7 "No such condition" and "could not load" are clearly different messages. [screen: cohorts-empty, cohorts-error]
+- AC-8 SQL runs in the Jupyter kernel, rows stream in, and Stop also cancels the statement in the database. [screen: query, query-running]
+- AC-9 Results state row count and time, and say when they are cut off at 1,000 rows. [screen: query-result]
+- AC-10 Database errors appear word for word, writes are refused, and the SQL is kept in every failure. [screen: query-error, query-blocked, query-offline]
+- AC-11 The two micro-frontends build and are served separately, and either works while the other is down. [screen: panel-unavailable]
+- AC-12 Claude drafts SQL with an explanation, marked as not run, and it runs only when the user runs it. [screen: ask-draft]
+- AC-13 Without a Claude key everything else works and the helper says what it needs. [screen: ask-unavailable]
+- AC-14 A fresh clone runs in Docker by following the README. [non-visual]
+- AC-15 Light, dark and system theme can be chosen and are remembered. [screen: cohorts, query]
+- AC-16 The interface is complete in English, German and Spanish; a missing translation fails the gate. [screen: sign-in, cohorts, query]
+
+`bash harness/validate.sh` exiting 0 is the final criterion.
+
+## §9 Glossary
+- **RWD** real-world data: health data from routine care. The sample here is synthetic.
+- **OMOP CDM** the standard table layout for such data. **Concept** a coded clinical term with an integer id.
+- **Eunomia** OHDSI's sample datasets. **GiBleed** the one used here.
+- **Kernel gateway** Jupyter server that runs code in kernels over HTTP and WebSocket, without notebooks.
+- **Shell / remote** the host page, and a separately built app it loads at run time.

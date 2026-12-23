@@ -1,0 +1,28 @@
+.browse { display: grid; grid-template-columns: 314px minmax(0, 1fr); align-items: start; gap: 24px; }
+.browse .results { display: grid; gap: 20px; }
+
+.picker { padding: 18px; display: grid; gap: 14px; }
+.picker ul { list-style: none; margin: 0 -6px; padding: 6px; display: grid; gap: 2px; max-height: max(240px, calc(100vh - 340px)); overflow-y: auto; }
+.picker li button { width: 100%; padding: 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.picker li button:hover, .picker li button[aria-pressed=true] { background: var(--tint); color: var(--accent); }
+.picker li button:focus-visible { outline-offset: -2px; }
+.picker small { display: block; color: var(--muted); font: 12px/1.7 var(--mono); }
+
+.cohorts td { padding: 20px 16px; vertical-align: middle; }
+.cohorts tbody tr { position: relative; }
+.cohorts tbody tr:hover td { background: var(--sunk); }
+.cohorts a { font-size: 17px; font-weight: 700; text-decoration: none; }
+.cohorts a::after { content: ""; position: absolute; inset: 0; } /* the whole row is the link */
+.cohorts a:focus-visible { outline: 0; }
+.cohorts a:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -4px; }
+.cohorts small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.cohorts td.num { font-size: 19px; font-weight: 600; }
+.cohorts td.num + td.num { color: var(--accent); }
+
+.facts { display: flex; gap: 80px; padding: 18px 24px; color: var(--muted); }
+.facts b { display: block; font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: 5fr 7fr; gap: 36px; align-items: start; }
+.meter { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line); }
+.meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.pages { margin-top: 10px; }
+[aria-busy=true] tbody { opacity: .6; }

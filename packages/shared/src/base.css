@@ -1,0 +1,77 @@
+/* Tokens and the parts every app uses. The shell provides this file to both micro-frontends;
+   an app running by itself loads it through Standalone.tsx. */
+:root {
+  --bg: #e5e9f1; --surface: #fff; --sunk: #f4f6fb; --ink: #172640; --muted: #52617a; --line: #d9dfeb; --field: #788aa6;
+  --accent: #234fc9; --accent-ink: #fff; --tint: #e6edff; --bad: #c4303c; --warn: #9a5b00;
+  --rail: #12244a; --rail-deep: #0b1936; --rail-hover: #243963; --rail-ink: #d0def7; --rail-muted: #acbfdf; --rail-line: #48608a; --mint: #83e9da;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #080f1e; --surface: #152138; --sunk: #101a2d; --ink: #edf3ff; --muted: #b0bfd9; --line: #344561;
+  --accent: #a5c2ff; --accent-ink: #102047; --tint: #233b68; --bad: #ff8d8d; --warn: #f2c46d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sunk); color: var(--ink); }
+h1 { font-size: 32px; line-height: 1.2; letter-spacing: -1.2px; margin: 0 0 6px; }
+h2 { font-size: 1rem; margin: 0 0 12px; }
+p { margin: 0; max-width: 70ch; }
+code, .mono { font-family: var(--mono); font-size: .875em; }
+.muted { color: var(--muted); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.push { margin-left: auto; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.page { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 38px 40px 64px; }
+.center { width: 380px; margin: auto; display: grid; gap: 22px; }
+
+.btn { min-height: 40px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 6px; font: inherit; font-weight: 600;
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn:hover:not([disabled]) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.btn.quiet { background: none; color: var(--accent); }
+.btn.quiet:hover:not([disabled]) { background: var(--tint); }
+.btn[disabled] { opacity: .45; cursor: default; }
+
+label { font-weight: 600; font-size: .875rem; display: grid; gap: 6px; }
+.field { width: 100%; min-height: 40px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 6px;
+  background: var(--surface); color: inherit; font: inherit; font-weight: 400; }
+.field::placeholder { color: var(--muted); opacity: 1; }
+.field[disabled] { background: var(--sunk); border-color: var(--line); }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+table, .panel { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+th.num, td.num { text-align: right; }
+tr:last-child > td { border-bottom: 0; }
+
+/* Messages: the status colour lives in the icon and a faint tint. The text stays in ink. */
+.note { --tone: var(--muted); position: relative; display: grid; gap: 4px; justify-items: start; padding: 12px 16px 12px 46px; border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 7%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 28%, var(--surface)); }
+.note.bad { --tone: var(--bad); }
+.note.warn { --tone: var(--warn); }
+.note::before { content: ""; position: absolute; left: 16px; top: 14px; width: 18px; height: 18px; background: var(--tone); mask: var(--glyph) center/contain no-repeat;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='7.2'/%3E%3Cpath d='M9 5.4v4.2M9 12.4v.1'/%3E%3C/svg%3E"); }
+.note strong { overflow-wrap: anywhere; }
+.note p { color: var(--muted); }
+.note pre { margin: 4px 0 0; font: .875rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note .btn { margin-top: 8px; color: var(--ink); border-color: var(--line); background: var(--surface); }
+
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; line-height: 1.5; letter-spacing: -.5px; }
+.brand::before { content: ""; flex: none; width: 28px; height: 28px; background: radial-gradient(circle, #85e5db 3.5px, transparent 4px) 0 0/33.333% 33.333%;
+  clip-path: polygon(0 33%, 33% 33%, 33% 0, 100% 0, 100% 67%, 67% 67%, 67% 100%, 0 100%); }
+.brand small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; letter-spacing: 0; line-height: 1.3; color: var(--rail-muted); white-space: nowrap; }
+
+.lang { appearance: none; font: 500 13px/1.4 system-ui; padding: 8px 30px 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; color: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237e93b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") right 10px center/12px no-repeat; }
+.lang option { color: var(--ink); background: var(--surface); }
+
+.topbar { display: flex; align-items: center; gap: 16px; padding: 14px 40px; background: var(--rail); color: #fff; }
+.topbar .lang { margin-left: auto; border-color: transparent; background-color: var(--rail-deep); color: var(--rail-ink); }
+.topbar .btn { color: #fff; border-color: var(--rail-line); }
+.topbar .btn:hover { background: var(--rail-hover); }
+.topbar :focus-visible { outline-color: var(--mint); }

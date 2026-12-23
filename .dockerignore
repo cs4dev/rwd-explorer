@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.env
+**/.__mf__temp
+.git
+.claude
+docs
+harness
+tests
+supabase
+data
