@@ -55,7 +55,7 @@ if [ "$RUN_TESTS" -eq 1 ]; then
   running=$(docker compose ps --quiet --status running 2>/dev/null | wc -l | tr -d ' ')
   [ "$running" -gt 0 ] || started=1
   # The tests use the real kernel and the real database.
-  if docker compose up --detach --build --wait kernel >"$logs/kernel" 2>&1; then
+  if docker compose up --detach --build --wait kernel envoy >"$logs/kernel" 2>&1; then
     # Building the other images does not touch what the tests use, so both go at once.
     [ "$RUN_BOOT" -eq 0 ] || start images docker compose build
     start tests npm test
@@ -63,7 +63,7 @@ if [ "$RUN_TESTS" -eq 1 ]; then
       summary=$(sed 's/\x1b\[[0-9;]*m//g' "$logs/tests" | grep -E '^[[:space:]]+Tests ')
       echo "$summary" | grep -qE 'skipped|todo' && bad "tests were skipped:$summary" || ok "none skipped:$summary"
     fi
-  else bad "kernel did not start (run npm run setup)"; tail -20 "$logs/kernel"; fi
+  else bad "kernel or gateway did not start (run npm run setup)"; tail -20 "$logs/kernel"; fi
   wired B
 fi
 

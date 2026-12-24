@@ -38,3 +38,10 @@ _None._
 - **Artifacts:** `docs/tasks/T-002/`
 - **Open:** find out why Google Chrome is slow under Playwright here. Not yet deployed to rwd.cs4dev.io.
 - **Lesson:** changing the auth keys strands every signed-in browser. Test a key change with an old session, not only a fresh sign-in.
+
+### T-003 — Envoy as the local Supabase gateway (2026-12-24)
+- **Stage:** built. Same gate result as T-002: only the Google Chrome run is red on this Mac.
+- **Delivered:** Envoy replaces the CLI's Kong on port 54321. Database, auth, keys and data are unchanged.
+- **Artifacts:** `docs/tasks/T-003/`
+- **Open:** rwd.cs4dev.io runs Supabase's own self-hosted stack and its full Envoy configuration, so local and live share the gateway, not the setup.
+- **Lesson:** the Supabase CLI checks PostgREST through the gateway, and does not report an API address when Kong is excluded.

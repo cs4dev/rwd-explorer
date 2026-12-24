@@ -23,7 +23,7 @@
     "build:shell": "npm run build -w @rwd/shell",
     "build:cohorts": "npm run build -w @rwd/cohorts",
     "build:query": "npm run build -w @rwd/query",
-    "dev": "docker compose up -d --build kernel && concurrently --names api,shell,cohorts,query \"npm run dev -w @rwd/api\" \"npm run dev -w @rwd/shell\" \"npm run dev -w @rwd/cohorts\" \"npm run dev -w @rwd/query\""
+    "dev": "docker compose up -d --build kernel envoy && concurrently --names api,shell,cohorts,query \"npm run dev -w @rwd/api\" \"npm run dev -w @rwd/shell\" \"npm run dev -w @rwd/cohorts\" \"npm run dev -w @rwd/query\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

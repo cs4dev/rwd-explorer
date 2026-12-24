@@ -1,9 +1,9 @@
 // Creates the public, read-only demo account through Supabase's admin API.
-const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env
 const response = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
   method: 'POST',
   headers: {
-    apikey: SUPABASE_SECRET_KEY,
+    authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
     'content-type': 'application/json'
   },
   body: JSON.stringify({ email: 'demo@rwd-explorer.local', password: 'demo-password', email_confirm: true })

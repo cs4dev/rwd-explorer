@@ -22,5 +22,5 @@ Run each command exactly as written, from the repo root, one per call: no `./`, 
 
 ## File map (detail in docs/dev-map.md)
 - `apps/{shell,cohorts,query}` three separately built React apps. `packages/shared` their contract, styles and translation helper.
-- `services/api` Node API. `services/kernel` Jupyter Kernel Gateway image. `services/web` image for the three apps.
+- `services/api` Node API. `services/kernel` Jupyter Kernel Gateway image. `services/web` image for the three apps. `services/gateway` Envoy in front of Supabase.
 - `supabase/migrations` schema, cohorts, access. `scripts` setup and data load. `tests/{db,e2e}` tests that need the stack.
