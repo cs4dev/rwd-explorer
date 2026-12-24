@@ -11,7 +11,8 @@ packages/shared         contract, base styles, translation helper, sign-in form,
 services/api     :3003  checks the Supabase token, runs SQL in the kernel, asks Claude
 services/kernel  :8888  Jupyter Kernel Gateway (this machine only)
 services/web            one Dockerfile and nginx config for the three apps
-supabase         :54321 migrations and config; Postgres on :54322
+services/gateway :54321 Envoy, in front of Supabase's Auth and PostgREST
+supabase                migrations and config; Postgres on :54322
 scripts                 init.sh (setup), load-omop.sh (sample data), create-demo-user.mjs
 tests/db, tests/e2e     need the running stack; component tests sit in each app's test/ folder
 vite.shared.ts          the one build setup, including what may reach a browser
@@ -19,6 +20,8 @@ vite.shared.ts          the one build setup, including what may reach a browser
 
 ## Where things live
 - **Shell and app contract:** `packages/shared/src/contract.ts`. An app gets a signed-in client, language, its base address, its own path and a way to navigate. Add to it only when both sides need it.
+- **Supabase gateway:** `services/gateway/envoy.yaml`, run by `docker-compose.yml`. The Supabase CLI starts everything else with `--exclude kong`, and checks PostgREST through Envoy, so `scripts/init.sh` starts Envoy first. Use `npm run setup`, not `supabase start`. Using another Supabase API needs a route here.
+- **Rejected sessions:** `packages/shared/src/db.ts` signs out when a data request gets a `401`, which brings back the sign-in form.
 - **Loading an app:** `apps/shell/src/remotes.ts` (addresses, retry) and `RemoteView.tsx` (failure and crash messages). The shell's build has no reference to either app.
 - **New versions:** `apps/shell/src/versions.ts` compares each opened app's entry file with the one the page loaded. `UpdateBanner.tsx` offers the reload. Off under `npm run dev`, where every save would count. Relies on `services/web/nginx.conf` never caching entry files unchecked.
 - **Who is in a cohort, and every count:** `supabase/migrations/*_cohorts.sql`. `apps/cohorts/src/data.ts` only asks. Do not count people in TypeScript.

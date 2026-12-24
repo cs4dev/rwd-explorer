@@ -1,0 +1,62 @@
+# The local Supabase gateway, in place of the Kong that the Supabase CLI would start.
+# Routes only what this app uses. Data is protected in Postgres (RULES R3), not here.
+static_resources:
+  listeners:
+    - address: { socket_address: { address: 0.0.0.0, port_value: 8000 } }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: gateway
+                normalize_path: true
+                use_remote_address: true
+                route_config:
+                  virtual_hosts:
+                    - name: supabase
+                      domains: ["*"]
+                      routes:
+                        - { match: { prefix: /auth/v1/ }, route: { cluster: auth, prefix_rewrite: / } }
+                        - { match: { prefix: /rest/v1/ }, route: { cluster: rest, prefix_rewrite: / } }
+                        # The Supabase CLI waits for PostgREST here when it starts.
+                        - { match: { prefix: /rest-admin/v1/ }, route: { cluster: rest-admin, prefix_rewrite: / } }
+                      typed_per_filter_config:
+                        envoy.filters.http.cors:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.CorsPolicy
+                          allow_origin_string_match: [{ safe_regex: { regex: ".*" } }]
+                          allow_methods: GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS
+                          allow_headers: authorization, * # the wildcard does not cover authorization
+                          expose_headers: "*"
+                          max_age: "3600"
+                http_filters:
+                  - name: envoy.filters.http.cors
+                    typed_config: { "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.Cors }
+                  # A signed-out client sends its publishable key as the token. It is not a JWT, so
+                  # Supabase would refuse it. Without it the request runs as the role "anon".
+                  - name: envoy.filters.http.lua
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua
+                      default_source_code:
+                        inline_string: |
+                          function envoy_on_request(request)
+                            local token = request:headers():get("authorization")
+                            if token and token:sub(1, 10) == "Bearer sb_" then request:headers():remove("authorization") end
+                          end
+                  - name: envoy.filters.http.router
+                    typed_config: { "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router }
+  clusters:
+    - name: auth
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: auth
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: supabase_auth_rwd-explorer, port_value: 9999 } } } }] }]
+    - name: rest
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: rest
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: supabase_rest_rwd-explorer, port_value: 3000 } } } }] }]
+    - name: rest-admin
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: rest-admin
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: supabase_rest_rwd-explorer, port_value: 3001 } } } }] }]

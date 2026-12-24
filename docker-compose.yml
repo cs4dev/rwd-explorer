@@ -1,4 +1,4 @@
-# The app. Supabase runs beside it from its own CLI: see scripts/init.sh.
+# The app, and the gateway in front of Supabase. The rest of Supabase runs from its own CLI: see scripts/init.sh.
 name: rwd-explorer
 
 x-web: &web
@@ -17,6 +17,16 @@ x-public: &public
   PUBLIC_API_URL: ${PUBLIC_API_URL:?Run npm run setup first}
 
 services:
+  envoy:
+    image: envoyproxy/envoy:v1.39.6
+    volumes: ["./services/gateway/envoy.yaml:/etc/envoy/envoy.yaml:ro"]
+    networks: [default, supabase]
+    ports: ["127.0.0.1:54321:8000"]
+    healthcheck: { test: [CMD-SHELL, "timeout 1 bash -c '</dev/tcp/127.0.0.1/8000'"], interval: 10s, start_period: 10s, start_interval: 500ms }
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
   shell:
     <<: *web
     build: { context: ., dockerfile: services/web/Dockerfile, args: { APP: shell, <<: *public } }
@@ -35,14 +45,13 @@ services:
     environment:
       API_HOST: 0.0.0.0
       SUPABASE_URL: ${SUPABASE_URL:?Run npm run setup first}
-      SUPABASE_INTERNAL_URL: http://host.docker.internal:54321
+      SUPABASE_INTERNAL_URL: http://envoy:8000
       SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Run npm run setup first}
       KERNEL_URL: http://kernel:8888
       KERNEL_TOKEN: ${KERNEL_TOKEN:?Run npm run setup first}
       ALLOWED_ORIGINS: ${PUBLIC_SHELL_URL},${PUBLIC_QUERY_URL}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-6}
-    extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["127.0.0.1:3003:3003"]
     healthcheck: { test: [CMD, wget, -qO-, "http://127.0.0.1:3003/health"], interval: 10s, start_period: 10s, start_interval: 500ms }
     mem_limit: 256m
@@ -66,3 +75,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+
+networks:
+  supabase:
+    external: true
+    name: supabase_network_rwd-explorer

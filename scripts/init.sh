@@ -35,10 +35,16 @@ echo "2/6 Packages"
 [ -d node_modules ] && [ node_modules -nt package-lock.json ] || npm ci
 
 echo "3/6 Supabase"
-npx supabase start >/dev/null
+# A stack from before Envoy still has Kong on the gateway's port. Stopping keeps the data.
+[ -z "$(docker ps --quiet --filter name=supabase_kong_rwd-explorer)" ] || npx supabase stop
+# Our gateway goes first, because the CLI checks PostgREST through it. The network is the CLI's.
+# Compose wants every setting, though the gateway uses none, and the first run has no key yet.
+docker network inspect supabase_network_rwd-explorer >/dev/null 2>&1 || docker network create supabase_network_rwd-explorer >/dev/null
+SUPABASE_URL=unused SUPABASE_PUBLISHABLE_KEY=unused docker compose up --detach --wait envoy
+npx supabase start --exclude kong >/dev/null
 status=$(npx supabase status -o env 2>/dev/null)
 value() { printf '%s\n' "$status" | sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}$/\1/p" | head -1; }
-put SUPABASE_URL "$(value API_URL)"
+put SUPABASE_URL http://127.0.0.1:54321 # the CLI does not report an address without its own gateway
 put SUPABASE_PUBLISHABLE_KEY "$(value PUBLISHABLE_KEY)"
 npx supabase migration up >/dev/null 2>&1 || { npx supabase migration up; exit 1; }
 
@@ -52,6 +58,6 @@ echo "5/6 Query login"
 printf "alter role query_reader password '%s';\n" "$(get QUERY_DB_PASSWORD)" | sql
 
 echo "6/6 Demo account"
-SUPABASE_URL="$(value API_URL)" SUPABASE_SECRET_KEY="$(value SECRET_KEY)" node scripts/create-demo-user.mjs
+SUPABASE_URL="$(get SUPABASE_URL)" SUPABASE_SERVICE_ROLE_KEY="$(value SERVICE_ROLE_KEY)" node scripts/create-demo-user.mjs
 
 echo "Ready. Start the app with: docker compose up -d --build"
