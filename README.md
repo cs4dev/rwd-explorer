@@ -1,25 +1,44 @@
 # RWD Explorer
 
-A small web app for exploring real-world data (RWD), the health data that comes from routine care. You can browse patient cohorts, filter them by condition, query the database with SQL, and have Claude draft that SQL from a question.
+[![harness-gate](https://github.com/cs4dev/rwd-explorer/actions/workflows/harness-gate.yml/badge.svg?branch=main)](https://github.com/cs4dev/rwd-explorer/actions/workflows/harness-gate.yml)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue)](LICENSE)
 
-**Every person in it is synthetic.** The data is the public [Eunomia GiBleed](https://github.com/OHDSI/EunomiaDatasets) sample: 2,694 made-up people in the [OMOP common data model](https://ohdsi.github.io/CommonDataModel/). This is a learning project, not a medical tool.
+Explore real-world data (RWD), the health data that comes from routine care. Browse patient cohorts, filter them by condition, query the database with SQL, and have Claude draft that SQL from a question.
 
-![Cohorts, with the number of people in each who ever had acute bronchitis](docs/images/cohorts.png)
+It is a small version of how a health data analytics platform is put together, all running in Docker on your computer:
 
-![A SQL query and its results](docs/images/query.png)
+- **OMOP/OHDSI data**, the standard model for observational health research
+- **Supabase/Postgres and SQL**, with cohorts defined in SQL and access enforced by the database
+- **A React micro-frontend shell** that loads two separately built apps at run time ([how it works](#how-it-fits-together))
+- **Jupyter kernel execution**, with rows streamed back as they are read
+- **An AI-assisted query helper** that drafts SQL with Claude for you to review and run
+
+![Four cohorts, with the number of people in each who ever had acute bronchitis](docs/images/cohorts.png)
+
+> **Every person in it is synthetic.** The data is the public [Eunomia GiBleed](https://github.com/OHDSI/EunomiaDatasets) sample: 2,694 made-up people in the [OMOP common data model](https://ohdsi.github.io/CommonDataModel/). This is a learning project, not a medical tool.
 
 ## Run it
 
-You need Docker (running, with about 1 GB of memory free), Node 22 or later, and `unzip`. It is tested on macOS.
+You need Docker (running, with about 1 GB of memory free), Node 22 or later, and `unzip`. It is tested on macOS and Linux.
 
 ```bash
-npm run setup                  # Supabase in Docker, the sample data, a demo account
+git clone https://github.com/cs4dev/rwd-explorer.git
+cd rwd-explorer
+npm run setup                  # packages, Supabase in Docker, the sample data, a demo account
 docker compose up -d --build   # the app
 ```
 
-Open <http://localhost:3000>. The demo account is already filled in: `demo@rwd-explorer.local`, password `demo-password`. It can only read.
+Open <http://localhost:3000> and choose **Sign in**. The demo account is already filled in: `demo@rwd-explorer.local`, password `demo-password`. It can only read.
 
-The interface comes in English, German and Spanish, with a light and a dark theme.
+## See it in five minutes
+
+1. **Filter the cohorts.** Pick a condition to see how many people in each cohort ever had it. Open a cohort for its profile and its people.
+2. **Run a query.** Go to **Query** and choose **Run SQL**. Rows appear as they are read, and Stop cancels the statement in the database itself.
+3. **Try to break it.** Run `delete from person`. PostgreSQL refuses, and its own message is shown.
+4. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts page names the command that brings it back.
+5. **Switch language and theme.** English, German or Spanish, light or dark.
+
+![A SQL query and its results](docs/images/query.png)
 
 ### Turn on "Ask Claude" (optional)
 
@@ -34,6 +53,8 @@ docker compose down
 npx supabase stop              # keeps the data; add --no-backup to delete it
 ```
 
+To start again, run `npm run setup` and then `docker compose up -d`.
+
 ## How it fits together
 
 ```mermaid
@@ -42,25 +63,36 @@ flowchart LR
     Shell["Shell :3000"] -- loads at run time --> Cohorts["Cohorts app :3001"]
     Shell -- loads at run time --> Query["Query app :3002"]
   end
-  Cohorts -- generated client --> Supabase
+  Shell -- sign-in --> Envoy["Envoy gateway :54321"]
+  Cohorts -- generated client --> Envoy
+  Envoy --> Auth["Supabase Auth"]
+  Envoy --> Rest["PostgREST"]
   Query -- SQL or a question --> API["API :3003"]
   API -- WebSocket --> Kernel["Jupyter kernel gateway"]
   API -- question --> Claude["Claude API"]
+  Auth --> Postgres[("PostgreSQL, OMOP tables")]
+  Rest --> Postgres
   Kernel -- SQL --> Postgres
-  Supabase --> Postgres[("PostgreSQL, OMOP tables")]
 ```
 
 | Part | What it shows |
 |---|---|
-| [`apps/shell`](apps/shell), [`apps/cohorts`](apps/cohorts), [`apps/query`](apps/query) | Three React apps, each with its own build, server and container. The shell finds the other two at run time through Module Federation. Stop one and the rest keeps working. Each also runs alone at its own address. |
+| [`apps/shell`](apps/shell), [`apps/cohorts`](apps/cohorts), [`apps/query`](apps/query) | Three React apps, each with its own build, server and container. The shell finds the other two at run time through Module Federation, and offers a reload when one has a newer version. Each also runs alone at its own address. |
 | [`packages/shared/src/contract.ts`](packages/shared/src/contract.ts) | All that the shell and the two apps agree on. |
 | [`supabase/migrations`](supabase/migrations) | OMOP tables, cohorts built from SQL definitions, row-level security. |
-| [`services/kernel`](services/kernel), [`services/api/src/kernel.ts`](services/api/src/kernel.ts) | SQL runs in a Jupyter kernel and rows stream back as they are read. Stop cancels the statement in Postgres. |
+| [`services/gateway`](services/gateway) | Envoy, the one address for sign-in and cohort data. |
+| [`services/kernel`](services/kernel), [`services/api/src/kernel.ts`](services/api/src/kernel.ts) | SQL runs in a Jupyter kernel, and rows stream back as they are read. |
 | [`services/api/src/ask.ts`](services/api/src/ask.ts) | Claude turns a question into SQL plus an explanation. |
+
+For how the three apps load each other, open [`docs/micro-frontends.html`](docs/micro-frontends.html) from your copy in a browser. It is an interactive explanation.
 
 ### Why a query cannot change anything
 
-The query box takes any SQL, so nothing depends on inspecting it. The kernel signs in with its own database role that owns nothing and can only switch to the role a signed-in user has. That role has `select` and row-level security, and no more. A run ends after 30 seconds and returns at most 1,000 rows. The kernel gateway can run any code, so it listens on this machine only, needs a token, and only the API has it.
+The query box takes any SQL, so nothing depends on inspecting it.
+
+- **The database decides.** The kernel signs in with its own database role that owns nothing and can only switch to the role a signed-in user has. That role has `select` and row-level security, and no more.
+- **Runs are limited.** A run ends after 30 seconds and returns at most 1,000 rows.
+- **The kernel is kept private.** Its gateway can run any code, so it listens on this machine only, needs a token, and only the API has it.
 
 This setup is for your own computer. The demo password is public, so do not put it on the internet as it is.
 
@@ -69,12 +101,17 @@ This setup is for your own computer. The demo password is public, so do not put 
 ```bash
 docker compose stop shell cohorts query api
 npm run dev                    # same addresses, reloads on save
-npm test                       # services and components
-npm run test:e2e               # the whole app in Chrome
-bash harness/validate.sh       # everything, including the Docker build
 ```
 
-[`docs/dev-map.md`](docs/dev-map.md) says where things live, [`SPEC.md`](SPEC.md) what the app does, and [`RULES.md`](RULES.md) what must stay true.
+| Check | Command |
+|---|---|
+| Services and components | `npm test` |
+| The whole app in Chrome | `npm run test:e2e` |
+| Everything, including the Docker build | `bash harness/validate.sh` |
+
+The last one decides whether a change is done, and CI runs the same script. On an Apple silicon Mac, `node -p process.arch` must print `arm64`. An Intel build of Node makes Chrome so slow that the browser tests time out.
+
+The project was built with AI, inside written limits: [`SPEC.md`](SPEC.md) says what the app does, [`RULES.md`](RULES.md) what must stay true, and [`docs/dev-map.md`](docs/dev-map.md) where things live.
 
 ## The data
 
