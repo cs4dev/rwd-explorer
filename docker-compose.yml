@@ -52,6 +52,7 @@ services:
       ALLOWED_ORIGINS: ${PUBLIC_SHELL_URL},${PUBLIC_QUERY_URL}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-6}
+      ASK_LIMIT_PER_HOUR: ${ASK_LIMIT_PER_HOUR:-}
     ports: ["127.0.0.1:3003:3003"]
     healthcheck: { test: [CMD, wget, -qO-, "http://127.0.0.1:3003/health"], interval: 10s, start_period: 10s, start_interval: 500ms }
     mem_limit: 256m

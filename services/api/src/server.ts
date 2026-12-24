@@ -20,7 +20,10 @@ const AskBody = z.object({
 declare module 'fastify' { interface FastifyRequest { user: { sub: string, role: string, token: string } } }
 
 export async function createServer(config: Config, options: { logger?: boolean, claudeUrl?: string } = {}) {
-  const app = Fastify({ logger: options.logger ?? true })
+  const app = Fastify({
+    logger: options.logger ?? true,
+    trustProxy: (_address, hop) => hop === 0 // the visitor's address comes from the one proxy in front, and only its own entry is believed
+  })
   const kernels = new KernelPool(config.KERNEL_URL, config.KERNEL_TOKEN)
   const assistant = config.ANTHROPIC_API_KEY
     ? new Assistant(config.ANTHROPIC_API_KEY, config.CLAUDE_MODEL, options.claudeUrl ? { baseURL: options.claudeUrl } : {})
@@ -69,6 +72,7 @@ export async function createServer(config: Config, options: { logger?: boolean, 
       const body = AskBody.safeParse(request.body)
       if (!body.success) return reply.code(400).send({ error: 'invalid_request' })
       if (!assistant) return reply.code(503).send({ error: 'not_configured' })
+      if (askedTooOften(request.ip)) return reply.code(429).send({ error: 'ask_limit' })
       try {
         const conditions = await recordedConditions(supabase, request.user.token)
         const result = await assistant.draft(body.data.question, body.data.language, conditions, whenGone(reply))
@@ -86,6 +90,19 @@ export async function createServer(config: Config, options: { logger?: boolean, 
       }
     })
   })
+
+  const asked = new Map<string, number[]>()
+  /** Everyone shares the demo account, so visitors are told apart by address. */
+  // ponytail: in memory and per address, so a restart or a new address starts again. The spend limit on the Claude account is the real cap.
+  function askedTooOften(visitor: string): boolean {
+    if (!config.ASK_LIMIT_PER_HOUR) return false
+    const hourAgo = Date.now() - 3_600_000
+    for (const [address, times] of asked) if (times.at(-1)! <= hourAgo) asked.delete(address)
+    const recent = (asked.get(visitor) ?? []).filter(time => time > hourAgo)
+    if (recent.length >= config.ASK_LIMIT_PER_HOUR) return true
+    asked.set(visitor, [...recent, Date.now()])
+    return false
+  }
 
   let conditionList: string | undefined
   /** The 80 recorded conditions, read once with the caller's own rights. */

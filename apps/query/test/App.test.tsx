@@ -83,6 +83,17 @@ it('does not send empty SQL', async () => {
   expect(requests).not.toContain('/query')
 })
 
+it('the shortcut runs the SQL wherever the focus is, but not from the question box', async () => {
+  handlers['/query'] = () => pieces([lines(columns, { type: 'rows', rows: [[1]] }, done)])
+  open()
+  await userEvent.type(screen.getByRole('textbox', { name: 'Ask Claude' }), 'How many?{Meta>}{Enter}{/Meta}')
+  expect(requests).not.toContain('/query')
+  await userEvent.click(document.body)
+  await userEvent.keyboard('{Meta>}{Enter}{/Meta}')
+  await screen.findByText('1 row, in 0.8 s')
+  expect(requests.filter(path => path === '/query')).toHaveLength(1)
+})
+
 it('names an expired sign-in', async () => {
   open(null)
   await press('Run SQL')
@@ -109,6 +120,7 @@ it.each([
   [422, { error: 'unanswerable', explanation: 'There are no prices here.' }, 'There are no prices here.'],
   [502, { error: 'key_rejected' }, 'The Claude API key was not accepted.'],
   [502, { error: 'rate_limited' }, 'Claude is receiving too many requests.'],
+  [429, { error: 'ask_limit' }, 'You have asked as many questions as this site allows in an hour.'],
   [502, { error: 'ask_failed' }, 'Claude did not return a usable draft.']
 ])('explains a failed draft and leaves the SQL alone (%s %o)', async (status, body, message) => {
   handlers['/ask'] = () => Response.json(body, { status })

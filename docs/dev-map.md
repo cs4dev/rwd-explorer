@@ -27,7 +27,7 @@ vite.shared.ts          the one build setup, including what may reach a browser
 - **Who is in a cohort, and every count:** `supabase/migrations/*_cohorts.sql`. `apps/cohorts/src/data.ts` only asks. Do not count people in TypeScript.
 - **Who may read:** `supabase/migrations/*_access.sql`. The query panel uses the role `query_reader`, which switches to `authenticated`, so both paths meet the same policies.
 - **Running SQL:** `services/api/src/kernel.ts` (kernel pool, stop, time limit) → `services/kernel/rwd_query.py` (one statement, batches of rows) → `apps/query/src/api.ts` (reads the stream).
-- **Claude prompt and answer format:** `services/api/src/ask.ts`. It returns text. It has no way to run anything.
+- **Claude prompt and answer format:** `services/api/src/ask.ts`. It returns text. It has no way to run anything. `ASK_LIMIT_PER_HOUR` limits questions per visitor address, in `server.ts`. It relies on exactly one proxy in front.
 - **Styles:** tokens and common parts in `packages/shared/src/base.css`. Each app adds its own in `styles.css`, rendered as a `<style>` tag so it works in the shell and alone.
 - **Generated:** `packages/shared/src/database.types.ts`, by `npm run types` after a migration.
 

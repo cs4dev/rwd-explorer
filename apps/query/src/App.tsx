@@ -1,5 +1,5 @@
 import { Note, rich, translator, type RemoteProps } from '@rwd/shared'
-import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react'
 import { ApiProblem, canAsk, draftSql, type Draft } from './api.ts'
 import { messages } from './messages.ts'
 import { Results } from './Results.tsx'
@@ -19,7 +19,7 @@ type AskState = { phase: 'idle' | 'busy' } | { phase: 'failed', reason: Exclude<
 
 const askFailures = {
   not_configured: ['askOff', 'askOffHint'], key_rejected: ['keyRejected', 'keyRejectedHint'], rate_limited: ['rateLimited', 'rateLimitedHint'],
-  ask_failed: ['askFailed', 'askFailedHint'], lost: ['askFailed', 'askFailedHint'],
+  ask_limit: ['askLimit', 'askLimitHint'], ask_failed: ['askFailed', 'askFailedHint'], lost: ['askFailed', 'askFailedHint'],
   unreachable: ['unreachable', 'unreachableHint'], signedOut: ['signedOut', 'signedOutHint']
 } as const
 
@@ -71,7 +71,17 @@ export default function App({ db, language }: RemoteProps) {
 
   function stopAsking() { asking.current?.abort(); setAsk({ phase: 'idle' }) }
   function discard() { if (draft) setSql(draft.before); setDraft(undefined) }
-  const keys = (event: KeyboardEvent) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); runNow() } }
+  // Works wherever the focus is, except in the question box, where someone is asking and not running.
+  const keys = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || (event.target as Element).matches('.ask input')) return
+    event.preventDefault()
+    runNow()
+  })
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => keys(event)
+    document.addEventListener('keydown', listen)
+    return () => document.removeEventListener('keydown', listen)
+  }, [])
 
   const off = !available || (ask.phase === 'failed' && ask.reason === 'not_configured')
   return <>
@@ -95,7 +105,7 @@ export default function App({ db, language }: RemoteProps) {
 
     <label>{t('sql')}
       <textarea className={`sql ${draft ? 'draft' : ''}`} spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={20_000}
-        value={sql} onChange={e => setSql(e.target.value)} onKeyDown={keys} />
+        value={sql} onChange={e => setSql(e.target.value)} />
     </label>
     <Results language={language} run={run}>
       {running

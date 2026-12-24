@@ -44,3 +44,10 @@ _None._
 - **Artifacts:** `docs/tasks/T-003/`
 - **Open:** rwd.cs4dev.io runs Supabase's own self-hosted stack and its full Envoy configuration, so local and live share the gateway, not the setup.
 - **Lesson:** the Supabase CLI checks PostgREST through the gateway, and does not report an API address when Kong is excluded.
+
+### T-004 — Run shortcut everywhere, question limit (2026-12-24)
+- **Stage:** done, and deployed to rwd.cs4dev.io on 2026-12-24 with a limit of 10. SPEC v1.2. Full gate PASS.
+- **Delivered:** ⌘ / Ctrl + Enter runs the SQL wherever the focus is, as in the approved mockup. `ASK_LIMIT_PER_HOUR` limits questions to Claude per visitor.
+- **Artifacts:** `docs/tasks/T-004/`
+- **Open:** the new German and Spanish texts have not been read by a native speaker.
+- **Lesson:** the shortcut test pressed the keys inside the editor, so it could not notice that they did nothing elsewhere.

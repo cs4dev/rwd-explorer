@@ -186,6 +186,22 @@ describe('POST /ask (AC-12, AC-13)', () => {
       expect(await response.json()).toEqual({ error: 'ask_failed' })
     })
 
+    it('limits questions per visitor and hour, going by the address the proxy adds', async () => {
+      reply = message(JSON.stringify({ answerable: true, sql: 'select 1', explanation: '' }))
+      const limited = await createServer({ ...readConfig({ ...settings(), ASK_LIMIT_PER_HOUR: '2' }), ANTHROPIC_API_KEY: 'test-key' },
+        { logger: false, claudeUrl: `http://127.0.0.1:${(claude.address() as AddressInfo).port}` })
+      const from = async (address: string) => {
+        const response = await limited.inject({ method: 'POST', url: '/ask', headers: { authorization: `Bearer ${token}`, 'x-forwarded-for': address }, payload: { question: 'How many?', language: 'en' } })
+        return response.statusCode
+      }
+      const before = sent.length
+      expect([await from('192.0.2.1'), await from('192.0.2.1'), await from('192.0.2.1')]).toEqual([200, 200, 429])
+      expect(await from('198.51.100.9, 192.0.2.1'), 'an address the visitor made up').toBe(429)
+      expect(await from('192.0.2.2')).toBe(200)
+      expect(sent.length - before).toBe(3)
+      await limited.close()
+    })
+
     it('tells a rejected key apart from other failures', async () => {
       reply = { status: 401, body: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } }
       expect(await (await ask()).json()).toEqual({ error: 'key_rejected' })

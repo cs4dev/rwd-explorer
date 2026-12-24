@@ -63,13 +63,13 @@ export async function runSql(db: Db, sql: string, signal: AbortSignal, onEvent: 
 export type Draft =
   | { ok: true, sql: string, explanation: string }
   | { ok: false, reason: 'unanswerable', explanation: string }
-  | { ok: false, reason: 'not_configured' | 'key_rejected' | 'rate_limited' | 'ask_failed' }
+  | { ok: false, reason: 'not_configured' | 'key_rejected' | 'rate_limited' | 'ask_limit' | 'ask_failed' }
 
 export async function draftSql(db: Db, question: string, language: Language, signal: AbortSignal): Promise<Draft> {
   const response = await call(db, '/ask', { question, language }, signal)
   const body = await response.json().catch(() => ({})) as { sql?: string, explanation?: string, error?: string }
   if (response.ok && body.sql !== undefined) return { ok: true, sql: body.sql, explanation: body.explanation ?? '' }
   if (body.error === 'unanswerable') return { ok: false, reason: 'unanswerable', explanation: body.explanation ?? '' }
-  const known = (['not_configured', 'key_rejected', 'rate_limited'] as const).find(reason => reason === body.error)
+  const known = (['not_configured', 'key_rejected', 'rate_limited', 'ask_limit'] as const).find(reason => reason === body.error)
   return { ok: false, reason: known ?? 'ask_failed' }
 }

@@ -1,10 +1,12 @@
-# SPEC — RWD Explorer (v1.1, FROZEN 2026-12-23)
+# SPEC — RWD Explorer (v1.2, FROZEN 2026-12-24)
 
 > The only source of truth for scope + behavior. Changes require a version bump
 > (v1 → v1.1 …) with the changed sections listed — never an edit-in-place during
 > implementation (RULES R2).
 >
 > **v1.1** (2026-12-23, task T-001): the shell offers a reload when a newer version is released. Changed: §2 item 9, §4 item 7, §8 AC-17.
+>
+> **v1.2** (2026-12-24, task T-004): questions to Claude can be limited per visitor. Changed: §5 `POST /ask`, §6.
 
 ## §1 Purpose
 RWD Explorer is a small open-source web app for exploring a sample dataset in the OMOP common data model. A signed-in user browses cohorts, filters them by condition, runs read-only SQL through a Jupyter kernel, and can ask Claude to draft that SQL from a plain-English question. It is a learning capstone: a miniature of how a real-world-data analytics platform is put together.
@@ -43,11 +45,11 @@ All under the API service. Every route except `/health` requires a valid Supabas
 - `GET /health` → `{ ok }`. No auth.
 - `GET /capabilities` → `{ ask: boolean }`. True when a Claude key is configured.
 - `POST /query` `{ sql }` → NDJSON events: `columns`, `rows`, then exactly one of `done { rowCount, truncated, elapsedMs }` or `error { kind: "sql" | "blocked" | "timeout" | "offline", message }`. Aborting the request cancels the query.
-- `POST /ask` `{ question, language }` → `{ sql, explanation }`.
+- `POST /ask` `{ question, language }` → `{ sql, explanation }`. Answers 429 `ask_limit` when the visitor has used up the hour's questions.
 The browser reads cohorts directly from Supabase with the generated client. It never talks to the kernel gateway or to Claude.
 
 ## §6 Constraints
-Languages: `en`, `de`, `es`. Row limit 1,000. Time limit 30 s. SQL length limit 20,000 characters. Question length limit 1,000 characters. Desktop width from 1280 px.
+Languages: `en`, `de`, `es`. Row limit 1,000. Time limit 30 s. SQL length limit 20,000 characters. Question length limit 1,000 characters. Questions per visitor and hour: no limit unless `ASK_LIMIT_PER_HOUR` is set. Desktop width from 1280 px.
 
 ## §7 Stack
 TypeScript, React, Module Federation, Supabase (PostgreSQL, Auth, PostgREST), Node, Jupyter Kernel Gateway with a Python kernel, Claude API, Docker.
