@@ -85,3 +85,18 @@ test('signing out leaves nothing readable', async ({ page }) => {
   await page.goto('/cohorts/3')
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
 })
+
+test('a session the server rejects leads back to sign-in, and the filter is kept', async ({ page }) => {
+  await page.goto('/cohorts?condition=260139')
+  await expect(page.getByRole('link', { name: 'GI bleed' })).toBeVisible()
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(name => name.endsWith('-auth-token'))!
+    const session = JSON.parse(localStorage.getItem(key)!) as { access_token: string }
+    const [header, payload] = session.access_token.split('.')
+    localStorage.setItem(key, JSON.stringify({ ...session, access_token: `${header}.${payload}.${'A'.repeat(86)}` }))
+  })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('columnheader', { name: 'People with “Acute bronchitis”' })).toBeVisible()
+})

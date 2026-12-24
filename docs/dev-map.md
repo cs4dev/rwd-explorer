@@ -19,6 +19,7 @@ vite.shared.ts          the one build setup, including what may reach a browser
 
 ## Where things live
 - **Shell and app contract:** `packages/shared/src/contract.ts`. An app gets a signed-in client, language, its base address, its own path and a way to navigate. Add to it only when both sides need it.
+- **Rejected sessions:** `packages/shared/src/db.ts` signs out when a data request gets a `401`, which brings back the sign-in form.
 - **Loading an app:** `apps/shell/src/remotes.ts` (addresses, retry) and `RemoteView.tsx` (failure and crash messages). The shell's build has no reference to either app.
 - **New versions:** `apps/shell/src/versions.ts` compares each opened app's entry file with the one the page loaded. `UpdateBanner.tsx` offers the reload. Off under `npm run dev`, where every save would count. Relies on `services/web/nginx.conf` never caching entry files unchecked.
 - **Who is in a cohort, and every count:** `supabase/migrations/*_cohorts.sql`. `apps/cohorts/src/data.ts` only asks. Do not count people in TypeScript.
