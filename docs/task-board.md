@@ -33,14 +33,13 @@ _None._
 - **Lesson:** a remote's `remoteEntry.js` changes whenever any of its code or styles change, and stays the same otherwise, so it serves as the version.
 
 ### T-002 — A rejected session leads back to sign-in (2026-12-24)
-- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-24. The full gate is red on this Mac: Google Chrome times out in the browser tests. All 23 pass in headless Chromium.
+- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-24. Full gate PASS on 2026-12-24.
 - **Delivered:** a `401` on a data request ends the local session and shows the sign-in form, instead of "The data service did not respond".
 - **Artifacts:** `docs/tasks/T-002/`
-- **Open:** find out why Google Chrome is slow under Playwright here.
-- **Lesson:** changing the auth keys strands every signed-in browser. Test a key change with an old session, not only a fresh sign-in.
+- **Lesson:** changing the auth keys strands every signed-in browser. Test a key change with an old session, not only a fresh sign-in. An Intel build of Node on Apple silicon starts Google Chrome under Rosetta, and the browser tests then time out: `node -p process.arch` must print `arm64`.
 
 ### T-003 — Envoy as the local Supabase gateway (2026-12-24)
-- **Stage:** built. Same gate result as T-002: only the Google Chrome run is red on this Mac.
+- **Stage:** built. Full gate PASS on 2026-12-24.
 - **Delivered:** Envoy replaces the CLI's Kong on port 54321. Database, auth, keys and data are unchanged.
 - **Artifacts:** `docs/tasks/T-003/`
 - **Open:** rwd.cs4dev.io runs Supabase's own self-hosted stack and its full Envoy configuration, so local and live share the gateway, not the setup.

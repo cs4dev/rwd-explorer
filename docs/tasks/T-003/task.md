@@ -15,3 +15,6 @@
 - No Kong container runs after `npm run setup`, and a machine that still has one is switched without losing data.
 - Signed-out requests read nothing. All service, component and browser tests pass through Envoy.
 - Stopping everything and running `npm run setup` again works.
+
+## Routing log
+- 2026-12-24 built in the main session. Full gate PASS: 77 unit and service tests, 23 browser tests. Stop and setup cycle checked, data kept.
