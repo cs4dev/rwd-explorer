@@ -1,4 +1,5 @@
 import { federation } from '@module-federation/vite'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type UserConfig } from 'vite'
@@ -19,6 +20,7 @@ export function appConfig(name: 'shell' | 'cohorts' | 'query', port: number, exp
       // Absolute, because the shell loads a remote's files from another address.
       base: `${origin}/`,
       plugins: [
+        tailwindcss(),
         react(),
         federation({
           name,
