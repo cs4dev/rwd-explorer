@@ -33,10 +33,10 @@ _None._
 - **Lesson:** a remote's `remoteEntry.js` changes whenever any of its code or styles change, and stays the same otherwise, so it serves as the version.
 
 ### T-002 — A rejected session leads back to sign-in (2026-12-24)
-- **Stage:** built. The full gate is red on this Mac: Google Chrome times out in the browser tests. All 23 pass in headless Chromium.
+- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-24. The full gate is red on this Mac: Google Chrome times out in the browser tests. All 23 pass in headless Chromium.
 - **Delivered:** a `401` on a data request ends the local session and shows the sign-in form, instead of "The data service did not respond".
 - **Artifacts:** `docs/tasks/T-002/`
-- **Open:** find out why Google Chrome is slow under Playwright here. Not yet deployed to rwd.cs4dev.io.
+- **Open:** find out why Google Chrome is slow under Playwright here.
 - **Lesson:** changing the auth keys strands every signed-in browser. Test a key change with an old session, not only a fresh sign-in.
 
 ### T-003 — Envoy as the local Supabase gateway (2026-12-24)

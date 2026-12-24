@@ -20,3 +20,4 @@ After the server's signing keys changed, a browser with an older session got `40
 - 2026-12-24 built in the main session, with `packages/shared/test/db.test.ts` and a browser test in `tests/e2e/shell.spec.ts`.
 - 2026-12-24 full gate FAIL, on browser tests only: 22 of 23 timed out in Google Chrome on the owner's Mac, where sign-in alone took 14 s. The same timeouts were there before this change. Everything else passed, with 77 unit and service tests.
 - 2026-12-24 the same 23 browser tests against the same containers, in Playwright's headless Chromium with the default timeouts: all pass in 7 s.
+- 2026-12-24 deployed to rwd.cs4dev.io. Checked there with a real token whose signature was broken: sign-in form shown, filter kept. The same check failed on the previous build.
