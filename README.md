@@ -68,6 +68,13 @@ To start again, run `npm run setup` and then `docker compose up -d`.
 ## How it fits together
 
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    curve: basis
+    wrappingWidth: 300
+---
 flowchart TB
   subgraph browser["React micro-frontends, in the browser"]
     shell["<b>Shell</b> :3000<br/>sign-in, navigation"]
@@ -87,7 +94,7 @@ flowchart TB
   end
 
   api["<b>API</b> :3003<br/>Node, checks the sign-in"]
-  claude(["<b>Claude API</b><br/>drafts SQL, never runs it"])
+  claude(["<b>Claude API</b><br/>only drafts SQL"])
   kernel["<b>Jupyter kernel</b><br/>Python, runs the SQL"]
 
   shell -- "sign-in" --> envoy
