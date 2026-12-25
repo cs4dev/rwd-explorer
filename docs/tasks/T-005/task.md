@@ -12,4 +12,5 @@ At 393 px wide the sign-in page is 617 px wide, and a tap on Sign in does not re
 ## Routing log
 - 2026-12-24 persona written, mockup built in the main session. Waiting for the owner's approval.
 - 2026-12-25 owner: "approve the mockup, update the spec and build it". Mockup promoted to `docs/mockups/` (1.2), SPEC v1.3, built in the main session.
-- 2026-12-25 full gate PASS: 80 unit and service tests, 30 browser tests, 7 of them for phones. Not deployed.
+- 2026-12-25 full gate PASS: 80 unit and service tests, 30 browser tests, 7 of them for phones.
+- 2026-12-25 deployed to rwd.cs4dev.io. Sign-in, cohorts, detail, menu and a query run checked there at 390 px, and sign-in on desktop.

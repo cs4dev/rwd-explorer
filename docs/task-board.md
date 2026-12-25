@@ -54,7 +54,7 @@ _None._
 - **Lesson:** the shortcut test pressed the keys inside the editor, so it could not notice that they did nothing elsewhere.
 
 ### T-005 — Phone layout (2026-12-25)
-- **Stage:** built, not deployed. SPEC v1.3, mockup 1.2. Full gate PASS on 2026-12-25.
+- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-25. SPEC v1.3, mockup 1.2. Full gate PASS on 2026-12-25.
 - **Delivered:** below 900 px a top bar with a Menu button replaces the sidebar, every page is one column, and drafts and results are scrolled into view.
 - **Artifacts:** `docs/tasks/T-005/`, `docs/personas/phone-visitor.md`
 - **Open:** checked in Chrome's phone mode only, not on a real iPhone or Android phone.
