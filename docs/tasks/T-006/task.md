@@ -15,3 +15,4 @@
 - 2026-12-25 the owner approved mockup 1.3. SPEC v1.4 (section 4.8, `GET /compare`, AC-20, AC-21), then built in the main session.
 - 2026-12-25 checked the statistics against the `lifelines` library: same shares, intervals and p-value (celecoxib 19.8%, diclofenac 15.0%, p = 0.004).
 - 2026-12-25 looked at the built page. Fixed the table, which was wider than its card at 320 px with wide fonts, and "It took 0.0 s", which now gives milliseconds. The mockup shows seconds.
+- 2026-12-25 committed as `8c7309d` and deployed to rwd.cs4dev.io.

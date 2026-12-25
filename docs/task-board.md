@@ -61,7 +61,7 @@ _None._
 - **Lesson:** a long German heading overflowed at 320 px although the mockup fitted. Test the narrowest window in German, and with Linux fonts, which are wider than those on a Mac.
 
 ### T-006 — Compare GI bleeds after two drugs (2026-12-25)
-- **Stage:** built, not committed or deployed yet. SPEC v1.4, mockup 1.3. Full gate PASS on 2026-12-25.
+- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-25. SPEC v1.4, mockup 1.3. Full gate PASS on 2026-12-25.
 - **Delivered:** a Kaplan-Meier comparison of GI bleeds after celecoxib or diclofenac, calculated by Python in the Jupyter kernel, with a chart, a table and the code that ran.
 - **Artifacts:** `docs/tasks/T-006/`
 - **Open:** the new German and Spanish texts have not been read by a native speaker.
