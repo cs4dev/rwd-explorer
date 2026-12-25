@@ -14,3 +14,4 @@ At 393 px wide the sign-in page is 617 px wide, and a tap on Sign in does not re
 - 2026-12-25 owner: "approve the mockup, update the spec and build it". Mockup promoted to `docs/mockups/` (1.2), SPEC v1.3, built in the main session.
 - 2026-12-25 full gate PASS: 80 unit and service tests, 30 browser tests, 7 of them for phones.
 - 2026-12-25 deployed to rwd.cs4dev.io. Sign-in, cohorts, detail, menu and a query run checked there at 390 px, and sign-in on desktop.
+- 2026-12-25 CI failed: the filtered cohorts table was 11 px too wide at 320 px with Linux fonts. Its headings can now break, and the test also uses a long condition name.

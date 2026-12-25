@@ -58,4 +58,4 @@ _None._
 - **Delivered:** below 900 px a top bar with a Menu button replaces the sidebar, every page is one column, and drafts and results are scrolled into view.
 - **Artifacts:** `docs/tasks/T-005/`, `docs/personas/phone-visitor.md`
 - **Open:** checked in Chrome's phone mode only, not on a real iPhone or Android phone.
-- **Lesson:** a long German heading overflowed at 320 px although the mockup fitted. Test the narrowest window in German.
+- **Lesson:** a long German heading overflowed at 320 px although the mockup fitted. Test the narrowest window in German, and with Linux fonts, which are wider than those on a Mac.

@@ -34,11 +34,12 @@
   .picker ul { max-height: 220px; } /* cuts through the fourth row, which shows that it scrolls */
   /* Once a condition is chosen the list folds to that one, so the counts are in view. Typing opens it again. */
   .picker:has([aria-pressed=true]):has(input:placeholder-shown) li:not(:has([aria-pressed=true])) { display: none; }
-  .cohorts td { padding: 14px 12px; }
+  .cohorts th { padding: 12px 8px; }
+  .cohorts td { padding: 14px 8px; }
   .cohorts td.num { font-size: 16px; }
   .facts { justify-content: space-between; gap: 16px; padding: 14px 16px; }
   .two { gap: 24px; }
   .two th, .two td { padding: 11px 8px; }
-  .two th { hyphens: auto; overflow-wrap: anywhere; } /* long German headings at 320 px */
+  .cohorts th, .two th { hyphens: auto; overflow-wrap: anywhere; } /* long headings at 320 px, and fonts are wider on some systems */
   .two td:nth-child(4) { white-space: nowrap; }
 }
