@@ -27,7 +27,7 @@ for (const width of [320, 390, 899]) {
   test(`AC-18: every page fits a ${width} px window, in German`, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 })
     await page.addInitScript(() => localStorage.setItem('rwd-lang', 'de'))
-    for (const [path, ready] of [['/cohorts?condition=260139', 'GI bleed'], ['/cohorts?condition=192671', 'GI bleed'], ['/cohorts/3', 'Häufigste Diagnosen'], ['/cohorts/compare', 'So wurde gerechnet'], ['/query', 'SQL ausführen'], ['/nowhere', 'Zu den Kohorten']] as const) {
+    for (const [path, ready] of [['/cohorts?condition=260139', 'GI bleed'], ['/cohorts?condition=192671', 'GI bleed'], ['/cohorts/3', 'Häufigste Diagnosen'], ['/cohorts/compare', 'So wurde gerechnet'], ['/cohorts/pathways', 'Die übrigen 14 Reihenfolgen'], ['/query', 'SQL ausführen'], ['/nowhere', 'Zu den Kohorten']] as const) {
       await page.goto(path)
       await expect(page.getByText(ready).first()).toBeVisible()
       await fits(page)

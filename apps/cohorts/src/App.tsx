@@ -3,9 +3,10 @@ import { CohortDetail } from './CohortDetail.tsx'
 import { CohortList } from './CohortList.tsx'
 import { Compare } from './Compare.tsx'
 import { messages } from './messages.ts'
+import { Pathways } from './Pathways.tsx'
 import styles from './styles.css?inline'
 
-/** Addresses: "/" for the list, "/3" for one cohort and "/compare", each with an optional ?condition=260139. */
+/** Addresses: "/" for the list, "/3" for one cohort, "/compare" and "/pathways", each with an optional ?condition=260139. */
 export default function App(props: RemoteProps) {
   const { base, path, navigate, language } = props
   const t = translator(messages, language)
@@ -19,6 +20,7 @@ export default function App(props: RemoteProps) {
     <style href="rwd-cohorts" precedence="default">{styles}</style>
     {url.pathname === '/' ? <CohortList {...props} condition={condition} />
       : url.pathname === '/compare' ? <Compare {...props} condition={condition} />
+      : url.pathname === '/pathways' ? <Pathways {...props} condition={condition} />
       : cohort ? <CohortDetail key={cohort} {...props} cohort={Number(cohort)} condition={condition} page={page} />
         : <><h1>{t('cohorts')}</h1><Note title={t('noCohort')}><p>{t('noCohortHint')}</p></Note>
           <Link href={addressOf(base, '/')} go={() => navigate('/')}>{t('allCohorts')}</Link></>}

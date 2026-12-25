@@ -25,10 +25,18 @@ describe('sample data (AC-1, AC-2)', () => {
     expect(conditions.count).toBe(80)
   })
 
-  it('builds the four cohorts', async () => {
+  it('builds the six cohorts', async () => {
     const { data } = await signedIn.from('cohort_summary').select().order('cohort_definition_id')
     expect(data?.map(c => [c.cohort_definition_name, c.people])).toEqual([
-      ['Celecoxib', 1844], ['Diclofenac', 850], ['GI bleed', 479], ['NSAIDs', 2694]])
+      ['Celecoxib', 1844], ['Diclofenac', 850], ['GI bleed', 479], ['NSAIDs', 2694], ['Ibuprofen', 1451], ['Naproxen', 959]])
+  })
+
+  it('AC-23: gives every person one order of painkillers', async () => {
+    expect((await signedOut.from('drug_pathway').select()).data ?? []).toEqual([])
+    const { data } = await signedIn.from('drug_pathway').select().order('people', { ascending: false })
+    expect(data).toHaveLength(22)
+    expect(data!.slice(0, 3).map(row => [row.drugs, row.people])).toEqual([[['Celecoxib'], 552], [['Ibuprofen', 'Celecoxib'], 370], [['Celecoxib', 'Ibuprofen'], 257]])
+    expect(data!.reduce((sum, row) => sum + row.people, 0)).toBe(sample.people)
   })
 })
 

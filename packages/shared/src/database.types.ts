@@ -280,6 +280,14 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"drug_pathway": {
+                  Row: {
+                    "drugs": (string)[] | null,"people": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Functions: {

@@ -27,9 +27,9 @@
 .pages { margin-top: 10px; }
 [aria-busy=true] tbody { opacity: .6; }
 
-/* Comparison of two drugs. The two line colors were checked for color-blind readers on both surfaces. */
-:root { --one: #234fc9; --two: #eb6834; }
-:root[data-theme="dark"] { --one: #6b93f5; --two: #d95926; }
+/* Comparison of two drugs, and painkiller pathways. The four drug colors were checked for color-blind readers on both surfaces. */
+:root { --one: #234fc9; --two: #eb6834; --three: #00a08a; --four: #a3227a; }
+:root[data-theme="dark"] { --one: #6b93f5; --two: #d95926; --three: #0fb59a; --four: #c64fb0; }
 .offer { display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
 .offer h2 { margin: 0 0 2px; }
 .offer .btn { flex: none; margin-left: auto; }
@@ -52,6 +52,36 @@
 .tip div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .steps small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 .steps td.num { vertical-align: bottom; }
+.matching { display: flex; align-items: center; gap: 20px; }
+.switch { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; min-width: 0; margin: 0; padding: 3px; border: 0; border-radius: 8px; background: var(--surface); box-shadow: 0 0 0 1px var(--field); }
+.switch legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.switch label { position: relative; display: block; cursor: pointer; }
+.switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.switch span { display: block; padding: 8px 16px; border-radius: 6px; text-align: center; color: var(--muted); }
+.switch input:checked + span { background: var(--accent); color: var(--accent-ink); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.half { padding: 18px 20px; }
+.half h2 { margin: 0 0 2px; }
+.half table { margin-top: 10px; box-shadow: none; }
+.half th, .half td { padding: 9px 6px; }
+.half tr > :first-child { padding-left: 0; }
+.half tr > :last-child { padding-right: 0; }
+.half tbody tr:last-child td { border-bottom: 0; }
+.half small { display: block; font-size: 13px; color: var(--muted); }
+.half .small { margin-top: 10px; font-size: 13px; }
+.orders td { vertical-align: middle; }
+.orders .key { display: block; font-weight: 500; white-space: nowrap; }
+.how .orders { margin-top: 10px; }
+.flow { position: relative; margin-top: 14px; }
+.flow svg { display: block; width: 100%; }
+.flow text { font-size: 13px; fill: var(--muted); }
+.flow .name { font-weight: 600; fill: var(--ink); }
+.flow .name, .flow .count { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; } /* readable on top of a band */
+.flow .band { opacity: .38; }
+.flow .on .band { opacity: .12; }
+.flow .on .lit { opacity: .75; }
+.flow .key { display: block; }
 .how summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .how p, .how pre { margin: 10px 0 0; }
 .how pre { padding: 16px 20px; overflow-x: auto; font: 14px/1.6 var(--mono); }
@@ -75,6 +105,16 @@
   .chart { padding: 14px 14px 10px; }
   .steps th, .steps td { padding: 11px 5px; }
   .steps :is(th, td):nth-child(2) { display: none; } /* day 0, where nothing has happened yet */
+  .matching { flex-direction: column; align-items: stretch; gap: 10px; }
+  .switch span { padding: 11px 4px; }
+  .halves { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .half { padding: 14px; }
+  .half th, .half td { padding: 9px 4px; }
+  .half th { font-size: 12px; }
+  .half tr > :first-child { overflow-wrap: anywhere; hyphens: auto; }
+  .orders th, .orders td { padding: 11px 6px; }
+  .flow text { font-size: 12px; }
+  .orders .key i { margin-right: 6px; }
   .how summary { padding: 11px 0; }
   .two th, .two td { padding: 11px 8px; }
   .cohorts th, .two th, .steps th { hyphens: auto; overflow-wrap: anywhere; } /* long headings at 320 px, and fonts are wider on some systems */

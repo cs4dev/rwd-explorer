@@ -12,10 +12,10 @@ It is a small version of how a health data analytics platform is put together, a
 - **OMOP/OHDSI data**, the standard model for observational health research
 - **Supabase/Postgres and SQL**, with cohorts defined in SQL and access enforced by the database
 - **A React micro-frontend shell** that loads two separately built apps at run time ([how it works](#how-it-fits-together))
-- **Jupyter kernel execution**: SQL with rows streamed back as they are read, and a survival analysis in Python
+- **Jupyter kernel execution**: SQL with rows streamed back as they are read, and a matched drug comparison in Python
 - **An AI-assisted query helper** that drafts SQL with Claude for you to review and run
 
-![Four cohorts, with the number of people in each who ever had acute bronchitis](docs/images/cohorts.png)
+![Six cohorts, with the number of people in each who ever had acute bronchitis](docs/images/cohorts.png)
 
 > **Every person in it is synthetic.** The data is the public [Eunomia GiBleed](https://github.com/OHDSI/EunomiaDatasets) sample: 2,694 made-up people in the [OMOP common data model](https://ohdsi.github.io/CommonDataModel/). This is a learning project, not a medical tool.
 
@@ -35,18 +35,23 @@ Open <http://localhost:3000> and choose **Sign in**. The demo account is already
 ## See it in five minutes
 
 1. **Filter the cohorts.** Pick a condition to see how many people in each cohort ever had it. Open a cohort for its profile and its people.
-2. **Compare two drugs.** On **Cohorts**, choose **Compare**. Python in the Jupyter kernel works out how many people had a GI bleed after each drug (Kaplan-Meier), and the page shows the code that ran.
-3. **Run a query.** Go to **Query** and choose **Run SQL**. Rows appear as they are read, and Stop cancels the statement in the database itself.
-4. **Try to break it.** Run `delete from person`. PostgreSQL refuses, and its own message is shown.
-5. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts page names the command that brings it back.
-6. **Switch language and theme.** English, German or Spanish, light or dark.
+2. **Compare two drugs.** On **Cohorts**, choose **Compare**. More people had a GI bleed after celecoxib than after diclofenac. Then choose **After matching**, which compares only people who were alike beforehand, and the gap goes away. Python in the Jupyter kernel works this out, and the page shows the code that ran.
+3. **Follow the painkillers.** Back on **Cohorts**, choose **Show** to see which painkiller people started with and what they started next.
+4. **Run a query.** Go to **Query** and choose **Run SQL**. Rows appear as they are read, and Stop cancels the statement in the database itself.
+5. **Try to break it.** Run `delete from person`. PostgreSQL refuses, and its own message is shown.
+6. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts page names the command that brings it back.
+7. **Switch language and theme.** English, German or Spanish, light or dark.
+
+![The comparison after matching: 15.0% and 15.1% of 824 pairs had a GI bleed](docs/images/compare.png)
+
+![Painkiller pathways: a flow diagram of the first, second and third painkiller people started](docs/images/pathways.png)
 
 ![A SQL query and its results](docs/images/query.png)
 
 On a phone, a top bar replaces the sidebar and every page is one column:
 
 <p>
-  <img src="docs/images/phone-cohorts.png" width="32%" alt="On a phone: the chosen condition above the four cohorts and their counts">
+  <img src="docs/images/phone-cohorts.png" width="32%" alt="On a phone: the chosen condition above the cohorts and their counts">
   <img src="docs/images/phone-cohort.png" width="32%" alt="On a phone: one cohort, with its size, share of women, median age and most common conditions">
   <img src="docs/images/phone-query.png" width="32%" alt="On a phone: the Run SQL button with the query results below it">
 </p>
@@ -79,7 +84,7 @@ config:
 flowchart TB
   subgraph browser["React micro-frontends, in the browser"]
     shell["<b>Shell</b> :3000<br/>sign-in, navigation"]
-    cohorts["<b>Cohorts app</b> :3001<br/>counts, profiles, comparison"]
+    cohorts["<b>Cohorts app</b> :3001<br/>cohorts, pathways, comparison"]
     query["<b>Query app</b> :3002<br/>SQL and questions"]
     shell -. "Module Federation" .-> cohorts & query
   end
@@ -88,7 +93,7 @@ flowchart TB
     envoy["<b>Envoy gateway</b> :54321"]
     auth["<b>Auth</b><br/>who you are"]
     rest["<b>PostgREST</b><br/>tables over HTTP"]
-    db[("<b>PostgreSQL</b><br/>OMOP common data model<br/>row-level security")]
+    db[("<b>PostgreSQL</b><br/>OMOP common data model<br/>cohorts and pathways in SQL<br/>row-level security")]
     envoy --> auth & rest
     auth --> db
     rest -- "read only" --> db
@@ -96,10 +101,10 @@ flowchart TB
 
   api["<b>API</b> :3003<br/>Node, checks the sign-in"]
   claude(["<b>Claude API</b><br/>only drafts SQL"])
-  kernel["<b>Jupyter kernel</b><br/>runs SQL and Python"]
+  kernel["<b>Jupyter kernel</b><br/>runs SQL, and matching<br/>and survival analysis in Python"]
 
   shell -- "sign-in" --> envoy
-  cohorts -- "reads cohorts" --> envoy
+  cohorts -- "cohorts and pathways" --> envoy
   cohorts -- "compare two drugs" --> api
   query -- "SQL or a question" --> api
   api -- "question" --> claude
@@ -123,10 +128,10 @@ flowchart TB
 |---|---|
 | [`apps/shell`](apps/shell), [`apps/cohorts`](apps/cohorts), [`apps/query`](apps/query) | Three React apps, each with its own build, server and container. The shell finds the other two at run time through Module Federation, and offers a reload when one has a newer version. Each also runs alone at its own address. |
 | [`packages/shared/src/contract.ts`](packages/shared/src/contract.ts) | All that the shell and the two apps agree on. |
-| [`supabase/migrations`](supabase/migrations) | OMOP tables, cohorts built from SQL definitions, row-level security. |
+| [`supabase/migrations`](supabase/migrations) | OMOP tables, cohorts built from SQL definitions, painkiller pathways, row-level security. |
 | [`services/gateway`](services/gateway) | Envoy, the one address for sign-in and cohort data. |
 | [`services/kernel`](services/kernel), [`services/api/src/kernel.ts`](services/api/src/kernel.ts) | SQL runs in a Jupyter kernel, and rows stream back as they are read. |
-| [`services/kernel/rwd_compare.py`](services/kernel/rwd_compare.py) | The survival analysis: Kaplan-Meier curves with confidence intervals and a log-rank test, in plain Python. |
+| [`services/kernel/rwd_compare.py`](services/kernel/rwd_compare.py) | The comparison: propensity score matching, a check that the groups are alike, Kaplan-Meier curves with confidence intervals, and a log-rank test. `scikit-learn` and `lifelines` give the same numbers. |
 | [`services/api/src/ask.ts`](services/api/src/ask.ts) | Claude turns a question into SQL plus an explanation. |
 
 For how the three apps load each other, open [`docs/micro-frontends.html`](docs/micro-frontends.html) from your copy in a browser. It is an interactive explanation.

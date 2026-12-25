@@ -67,7 +67,7 @@ test('AC-16: the language can be chosen, is remembered, and reaches both micro-f
   await page.getByLabel('Language').selectOption('de')
   await expect(page.getByRole('heading', { name: 'Kohorten' })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: 'Personen mit „Acute bronchitis“' })).toBeVisible()
-  await expect(page.locator('tbody tr').last()).toContainText('2.694')
+  await expect(page.getByRole('row', { name: 'NSAIDs' })).toContainText('2.694')
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await page.reload()
   await page.getByRole('link', { name: 'Abfrage' }).click()

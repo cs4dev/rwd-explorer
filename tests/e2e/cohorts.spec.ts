@@ -5,10 +5,10 @@ import { env } from '../setup-env.ts'
 const cells = (page: Page) => page.locator('table tbody tr').evaluateAll(rows =>
   rows.map(row => [...row.children].map((cell, i) => i ? cell.textContent : cell.querySelector('a')!.textContent)))
 
-test('AC-2: lists the four cohorts with their sizes', async ({ page }) => {
+test('AC-2: lists the six cohorts with their sizes', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('table tbody tr')).toHaveCount(4)
-  expect(await cells(page)).toEqual([['Celecoxib', '1,844'], ['Diclofenac', '850'], ['GI bleed', '479'], ['NSAIDs', '2,694']])
+  await expect(page.locator('table tbody tr')).toHaveCount(6)
+  expect(await cells(page)).toEqual([['Celecoxib', '1,844'], ['Diclofenac', '850'], ['GI bleed', '479'], ['NSAIDs', '2,694'], ['Ibuprofen', '1,451'], ['Naproxen', '959']])
 })
 
 test('AC-5: counts for a condition equal direct SQL', async ({ page }) => {

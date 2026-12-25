@@ -2,3 +2,4 @@ jupyter-kernel-gateway==3.0.1
 jupyter-server==2.21.3
 ipykernel==7.4.0
 psycopg[binary]==3.3.10
+numpy==2.5.5

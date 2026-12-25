@@ -1,37 +1,48 @@
 import { formatPercent, formatShare, translator, type Language } from '@rwd/shared'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import type { Comparison, Point } from './data.ts'
+import type { Outcome, Point } from './data.ts'
 import { messages } from './messages.ts'
 
-const colors = ['var(--one)', 'var(--two)']
-const LEFT = 42, RIGHT = 84, TOP = 8, BOTTOM = 26, TIP = 190
+export const colors = ['var(--one)', 'var(--two)', 'var(--three)', 'var(--four)']
+const LEFT = 42, RIGHT = 84, TOP = 8, BOTTOM = 26, TIP = 190, LINE = 17
 
 export const Key = ({ index, children }: { index: number, children: ReactNode }) => <span className="key"><i style={{ background: colors[index] }} />{children}</span>
 
 /** The curve is flat between bleeds, so a day has the value of the last bleed up to it. */
 export const shareOn = (curve: Point[], day: number): Point => curve.findLast(point => point[0] <= day) ?? [0, 0, 0, 0]
 
-/** Steps with their confidence bands. Hover, tap or the arrow keys read out a day. The table below has the same numbers. */
-export function Chart({ language, comparison: { days, groups } }: { language: Language, comparison: Comparison }) {
-  const t = translator(messages, language)
+/** The width a drawing gets on this screen, zero until it is known. */
+export function useWidth() {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
-  const [day, setDay] = useState<number>()
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width))
     observer.observe(box.current!)
     return () => observer.disconnect()
   }, [])
+  return [box, width] as const
+}
+
+/** Steps with their confidence bands. Hover, tap or the arrow keys read out a day. The table below has the same numbers. */
+export function Chart({ language, days, groups, highest }: { language: Language, days: number[], groups: Outcome['groups'], highest: number }) {
+  const t = translator(messages, language)
+  const [box, width] = useWidth()
+  const [day, setDay] = useState<number>()
 
   const height = width < 500 ? 250 : 320
   const end = days.at(-1)!
-  const ticks = Math.max(1, Math.ceil(Math.max(...groups.flatMap(group => group.curve.map(point => point[3]))) * 20))
+  const ticks = Math.max(1, Math.ceil(highest * 20))
   const x = (at: number) => LEFT + (width - LEFT - RIGHT) * at / end
   const y = (share: number) => TOP + (height - TOP - BOTTOM) * (1 - share * 20 / ticks)
   const steps = (curve: Point[], value: 1 | 2 | 3) =>
     curve.map((point, i) => i ? `H${x(point[0])}V${y(point[value])}` : `M${x(point[0])},${y(point[value])}`).join('') + `H${x(end)}`
   const under = (curve: Point[]) => `V${y(curve.at(-1)![2])}` +
     curve.toReversed().map((point, i, back) => `H${x(point[0])}${i + 1 < back.length ? `V${y(back[i + 1]![2])}` : ''}`).join('') + 'Z'
+
+  // The names beside the lines move apart when the lines end close together.
+  const ends = groups.map(group => y(shareOn(group.curve, end)[1]))
+  const [first = 0, second = 0] = ends, middle = (first + second) / 2
+  const names = Math.abs(first - second) < LINE ? [middle + (first <= second ? -LINE : LINE) / 2, middle + (first <= second ? LINE : -LINE) / 2] : ends
 
   const show = (at: number) => setDay(Math.max(0, Math.min(end, Math.round(at))))
   const point = (event: PointerEvent<SVGSVGElement>) =>
@@ -56,7 +67,7 @@ export function Chart({ language, comparison: { days, groups } }: { language: La
       {groups.map((group, i) => <path key={group.name} fill={colors[i]} opacity=".13" d={steps(group.curve, 3) + under(group.curve)} />)}
       {groups.map((group, i) => <g key={group.name}>
         <path className="line" stroke={colors[i]} d={steps(group.curve, 1)} />
-        <text className="name" x={x(end) + 8} y={y(shareOn(group.curve, end)[1]) + 4}>{group.name}</text>
+        <text className="name" x={x(end) + 8} y={names[i]! + 4}>{group.name}</text>
       </g>)}
       {day !== undefined && <path className="hair" d={`M${x(day)},${TOP}V${height - BOTTOM}`} />}
     </svg>}

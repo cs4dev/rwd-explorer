@@ -6,7 +6,7 @@ import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { demo, env } from '../../../tests/setup-env.ts'
 import { readConfig } from '../src/config.ts'
-import type { Comparison, QueryEvent } from '../src/events.ts'
+import type { Comparison, Outcome, QueryEvent, Side } from '../src/events.ts'
 import { createServer } from '../src/server.ts'
 
 let api: FastifyInstance
@@ -46,22 +46,42 @@ describe('access', () => {
   })
 })
 
-describe('GET /compare calculates in the Jupyter kernel (AC-20, AC-21)', () => {
+describe('GET /compare calculates in the Jupyter kernel (AC-20, AC-21, AC-22)', () => {
   const compare = (url: string) => fetch(`${url}/compare`, { headers: { authorization: `Bearer ${token}` } })
-
-  it('gives the Kaplan-Meier shares, their intervals and the log-rank test', async () => {
+  const ends = ({ groups }: Outcome) => groups.map(group => group.curve.at(-1)!.slice(1).map(value => Number(value.toFixed(4))))
+  let result: Comparison
+  beforeAll(async () => {
     const response = await compare(base)
     expect(response.status).toBe(200)
-    const { groups, p, leftOut, code } = await response.json() as Comparison
-    expect(groups.map(group => [group.name, group.people, group.followed])).toEqual([
+    result = await response.json() as Comparison
+  })
+
+  // The Python packages lifelines and scikit-learn give the same numbers for this sample.
+  it('gives the Kaplan-Meier shares, their intervals and the log-rank test', () => {
+    const { before, leftOut, code } = result
+    expect(before.groups.map(group => [group.name, group.people, group.followed])).toEqual([
       ['Celecoxib', 1800, [1800, 1688, 1573, 1438]], ['Diclofenac', 830, [830, 783, 743, 703]]
     ])
-    // The same as the Python package lifelines gives for this sample.
-    const ends = groups.map(group => group.curve.at(-1)!.map(value => Number(value.toFixed(4))))
-    expect(ends).toEqual([[89, 0.1977, 0.18, 0.2169], [89, 0.1497, 0.1271, 0.1759]])
-    expect(p).toBeCloseTo(0.0042, 4)
+    expect(ends(before)).toEqual([[0.1977, 0.18, 0.2169], [0.1497, 0.1271, 0.1759]])
+    expect(before.p).toBeCloseTo(0.0042, 4)
     expect(leftOut).toBe(64)
-    expect(code).toMatch(/^def kaplan_meier/)
+    for (const step of ['propensity', 'match', 'kaplan_meier']) expect(code).toContain(`def ${step}(`)
+  })
+
+  it('matches people who were alike, and the gap goes away', () => {
+    const { before, after, traits } = result
+    expect([traits, before.uneven, after.uneven]).toEqual([50, 5, 0])
+    expect(after.groups.map(group => group.people)).toEqual([824, 824])
+    expect(ends(after)).toEqual([[0.1495, 0.1269, 0.1758], [0.1508, 0.1281, 0.1771]])
+    expect(after.p).toBeCloseTo(0.9129, 4)
+    const ulcer = (side: Side) => side.alike.find(row => row.trait === 'Peptic ulcer')!.values.map(value => Number(value.toFixed(3)))
+    expect([ulcer(before), ulcer(after)]).toEqual([[0.366, 0.159], [0.154, 0.16]])
+  })
+
+  it('shows the opposite gaps that the matched totals average out', () => {
+    const { withoutUlcer, withUlcer } = result.after
+    expect([withoutUlcer, withUlcer].map(part => part.groups.map(group => group.people))).toEqual([[697, 692], [127, 132]])
+    expect([withoutUlcer, withUlcer].map(part => ends(part).map(end => end[0]))).toEqual([[0.0978, 0.1461], [0.4331, 0.1754]])
   })
 
   it('rests on nobody having bled before the first dose', async () => {
