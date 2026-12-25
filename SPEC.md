@@ -1,4 +1,4 @@
-# SPEC — RWD Explorer (v1.3, FROZEN 2026-12-25)
+# SPEC — RWD Explorer (v1.4, FROZEN 2026-12-25)
 
 > The only source of truth for scope + behavior. Changes require a version bump
 > (v1 → v1.1 …) with the changed sections listed — never an edit-in-place during
@@ -9,6 +9,8 @@
 > **v1.2** (2026-12-24, task T-004): questions to Claude can be limited per visitor. Changed: §5 `POST /ask`, §6.
 >
 > **v1.3** (2026-12-25, task T-005): phone layout. Changed: §2 item 10 and out of scope, §6, §8 AC-18 and AC-19.
+>
+> **v1.4** (2026-12-25, task T-006): a comparison of GI bleeds after two drugs, worked out in Python. Changed: §2 items 3 and 11 and out of scope, §4 item 8, §5 `GET /compare`, §8 AC-20 and AC-21.
 
 ## §1 Purpose
 RWD Explorer is a small open-source web app for exploring a sample dataset in the OMOP common data model. A signed-in user browses cohorts, filters them by condition, runs read-only SQL through a Jupyter kernel, and can ask Claude to draft that SQL from a plain-English question. It is a learning capstone: a miniature of how a real-world-data analytics platform is put together.
@@ -17,7 +19,7 @@ RWD Explorer is a small open-source web app for exploring a sample dataset in th
 In scope:
 1. Supabase in Docker, loaded with the Eunomia GiBleed sample (OMOP CDM 5.3), with row-level security.
 2. Sign-in with a seeded, read-only demo account.
-3. Cohorts micro-frontend: cohort list, condition filter, cohort detail.
+3. Cohorts micro-frontend: cohort list, condition filter, cohort detail, comparison.
 4. Query micro-frontend: SQL editor, execution in a Jupyter kernel, streamed results, stop.
 5. AI helper: question → SQL draft the user reviews before running.
 6. Shell that composes both micro-frontends with Module Federation.
@@ -25,8 +27,9 @@ In scope:
 8. Docker images, README, public repository.
 9. A banner that offers a reload when a newer version of the shell or an opened micro-frontend is released.
 10. A phone layout for every screen.
+11. One fixed comparison in the Cohorts app: first GI bleed within 90 days of starting celecoxib or diclofenac, calculated in the kernel and shown as a chart and a table.
 
-Out of scope: saving or editing cohorts, result charts, query history, schema browser, export, cloud deployment, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
+Out of scope: saving or editing cohorts, charts of query results, analyses that a user writes or configures, query history, schema browser, export, cloud deployment, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
 
 ## §3 Domain model
 - OMOP tables, in schema `public`, columns as in CDM 5.3: `person`, `observation_period`, `visit_occurrence`, `condition_occurrence`, `observation`, `drug_exposure`, `drug_era`, `concept`, `cohort_definition`, `cohort`.
@@ -42,12 +45,14 @@ Out of scope: saving or editing cohorts, result charts, query history, schema br
 5. **Query run.** One statement per run. Rows stream as they are read. At most 1,000 rows are returned, and a cut-off is reported. A run ends after 30 s at the latest. Stop cancels the statement in the database, not only in the browser.
 6. **Drafts never run by themselves.** A draft reaches the kernel only through the same Run action as hand-written SQL.
 7. **Releases.** Each app's version is the files its own server has now. No version number is stored anywhere. While the page is open, the shell compares each opened app's entry file with the one it loaded: every minute while the tab is visible, and on returning to the tab. The page never reloads by itself. A server that does not answer is not a new version.
+8. **Comparison.** People are those in cohorts 1 and 2, followed from `cohort_start_date` until the first of: their entry in cohort 3, the last end of their observation periods, or day 90. People whose observation ends before the start are left out, and the page says how many. The share with a bleed is 1 minus the Kaplan-Meier estimate, with a 95% log-log confidence interval. The groups are compared with a log-rank test. The page always says that the people are synthetic and the groups were not matched. The request carries no code and no choices.
 
 ## §5 API surface
 All under the API service. Every route except `/health` requires a valid Supabase access token.
 - `GET /health` → `{ ok }`. No auth.
 - `GET /capabilities` → `{ ask: boolean }`. True when a Claude key is configured.
 - `POST /query` `{ sql }` → NDJSON events: `columns`, `rows`, then exactly one of `done { rowCount, truncated, elapsedMs }` or `error { kind: "sql" | "blocked" | "timeout" | "offline", message }`. Aborting the request cancels the query.
+- `GET /compare` → `{ days, groups: [{ name, people, followed, curve }], p, leftOut, elapsedMs, code }`. `curve` holds `[day, share, low, high]`. `code` is the source of the function that ran. Answers 503 `offline` when the kernel or the database does not answer.
 - `POST /ask` `{ question, language }` → `{ sql, explanation }`. Answers 429 `ask_limit` when the visitor has used up the hour's questions.
 The browser reads cohorts directly from Supabase with the generated client. It never talks to the kernel gateway or to Claude.
 
@@ -79,6 +84,8 @@ Mockup `docs/mockups/index.html` and this plan approved by the owner on 2026-12-
 - AC-17 When the shell or an opened micro-frontend has a newer version, a banner names it and offers Reload and Later. Reload brings the new version and keeps the sign-in, filter and SQL. Later hides it until the next release. [screen: cohorts-update, query-update]
 - AC-18 On a phone no page scrolls sideways, buttons and links can be tapped, fields do not make the page zoom, and the Menu button opens the dataset facts, account, language, theme and sign-out. [screen: sign-in, sign-in-error, cohorts, cohort-detail, query]
 - AC-19 On a phone the answer to a tap is on screen: choosing a condition clears the search and folds the list to it, a draft and a result are scrolled into view, and a wide result scrolls inside its own box. [screen: cohorts-filtered, ask-draft, query-result]
+- AC-20 The comparison runs in the Jupyter kernel and shows 19.8% of 1,800 people on celecoxib and 15.0% of 830 on diclofenac, with intervals, the log-rank p-value, a caution, a chart that can be read day by day with mouse, finger or keyboard, the same numbers in a table, and the code that ran. [screen: compare, compare-running]
+- AC-21 When the kernel or the API is down, the comparison says so and offers a retry, and the cohort list still works. [screen: compare-offline]
 
 `bash harness/validate.sh` exiting 0 is the final criterion.
 

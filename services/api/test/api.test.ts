@@ -6,7 +6,7 @@ import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { demo, env } from '../../../tests/setup-env.ts'
 import { readConfig } from '../src/config.ts'
-import type { QueryEvent } from '../src/events.ts'
+import type { Comparison, QueryEvent } from '../src/events.ts'
 import { createServer } from '../src/server.ts'
 
 let api: FastifyInstance
@@ -43,6 +43,40 @@ describe('access', () => {
     expect((await fetch(`${base}/capabilities`)).status).toBe(401)
     expect((await post(base, '/query', { sql: 'select 1' }, { auth: 'nonsense' })).status).toBe(401)
     expect((await post(base, '/query', { sql: 'select 1' }, { auth: env('SUPABASE_PUBLISHABLE_KEY') })).status).toBe(401)
+  })
+})
+
+describe('GET /compare calculates in the Jupyter kernel (AC-20, AC-21)', () => {
+  const compare = (url: string) => fetch(`${url}/compare`, { headers: { authorization: `Bearer ${token}` } })
+
+  it('gives the Kaplan-Meier shares, their intervals and the log-rank test', async () => {
+    const response = await compare(base)
+    expect(response.status).toBe(200)
+    const { groups, p, leftOut, code } = await response.json() as Comparison
+    expect(groups.map(group => [group.name, group.people, group.followed])).toEqual([
+      ['Celecoxib', 1800, [1800, 1688, 1573, 1438]], ['Diclofenac', 830, [830, 783, 743, 703]]
+    ])
+    // The same as the Python package lifelines gives for this sample.
+    const ends = groups.map(group => group.curve.at(-1)!.map(value => Number(value.toFixed(4))))
+    expect(ends).toEqual([[89, 0.1977, 0.18, 0.2169], [89, 0.1497, 0.1271, 0.1759]])
+    expect(p).toBeCloseTo(0.0042, 4)
+    expect(leftOut).toBe(64)
+    expect(code).toMatch(/^def kaplan_meier/)
+  })
+
+  it('rests on nobody having bled before the first dose', async () => {
+    const { rows } = await query(`select count(*) from cohort e join cohort b on b.subject_id = e.subject_id and b.cohort_definition_id = 3
+      where e.cohort_definition_id in (1, 2) and b.cohort_start_date <= e.cohort_start_date`)
+    expect(rows).toEqual([[0]])
+  })
+
+  it('needs a sign-in, and says when the kernel is down', async () => {
+    expect((await fetch(`${base}/compare`)).status).toBe(401)
+    const down = await createServer(readConfig({ ...settings(), KERNEL_URL: 'http://127.0.0.1:9' }), { logger: false })
+    const response = await compare(await listen(down))
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ error: 'offline' })
+    await down.close()
   })
 })
 

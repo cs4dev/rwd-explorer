@@ -15,3 +15,7 @@ export const formatNumber = (value: number, language: Language, decimals = 0) =>
 /** Whole percent, as SPEC §4.2 defines it. */
 export const formatPercent = (part: number, whole: number, language: Language) =>
   formatter(language, { style: 'percent', maximumFractionDigits: 0 }).format(whole ? Math.round(100 * part / whole) / 100 : 0)
+
+/** Percent with one decimal, for estimates. */
+export const formatShare = (share: number, language: Language) =>
+  formatter(language, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(share)

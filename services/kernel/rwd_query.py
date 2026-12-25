@@ -60,21 +60,26 @@ def describe_empty(connection, sql):
     return describe(connection, connection.pgconn.describe_prepared(b""))
 
 
+def connect_as(claims):
+    """From here on statements meet the same row-level security as a Supabase request."""
+    connection = psycopg.connect(os.environ["QUERY_DATABASE_URL"], connect_timeout=5, autocommit=True)
+    connection.execute("select set_config('request.jwt.claims', %s, false)", [json.dumps(claims)])
+    connection.execute("set role authenticated")
+    return connection
+
+
 def run(payload):
     job = json.loads(base64.b64decode(payload))
     limit = job["limit"]
     started = time.monotonic()
 
     try:
-        connection = psycopg.connect(os.environ["QUERY_DATABASE_URL"], connect_timeout=5, autocommit=True)
+        connection = connect_as(job["claims"])
     except psycopg.OperationalError:
         publish({"type": "error", "kind": "offline", "message": "The database did not answer."})
         return
 
     with connection:
-        # From here the statement meets the same row-level security as a Supabase request.
-        connection.execute("select set_config('request.jwt.claims', %s, false)", [json.dumps(job["claims"])])
-        connection.execute("set role authenticated")
         try:
             sent, truncated = 0, False
             batch, last_sent = [], time.monotonic()

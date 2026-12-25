@@ -27,6 +27,35 @@
 .pages { margin-top: 10px; }
 [aria-busy=true] tbody { opacity: .6; }
 
+/* Comparison of two drugs. The two line colors were checked for color-blind readers on both surfaces. */
+:root { --one: #234fc9; --two: #eb6834; }
+:root[data-theme="dark"] { --one: #6b93f5; --two: #d95926; }
+.offer { display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
+.offer h2 { margin: 0 0 2px; }
+.offer .btn { flex: none; margin-left: auto; }
+.key { color: var(--ink); font-weight: 600; }
+.key i { display: inline-block; width: 14px; height: 3px; margin-right: 8px; border-radius: 2px; vertical-align: middle; }
+.pair { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.pair span { display: block; }
+.pair b { margin: 2px 0; }
+.chart { margin: 0; padding: 18px 20px 12px; }
+.chart figcaption > * { display: block; }
+.plot { position: relative; margin-top: 14px; }
+.plot svg { display: block; width: 100%; touch-action: pan-y; }
+.plot svg:focus:not(:focus-visible) { outline: 0; }
+.plot text { font-size: 12.5px; fill: var(--muted); }
+.plot .name { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.plot .grid { stroke: var(--line); }
+.plot .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.plot .hair { stroke: var(--muted); }
+.tip { position: absolute; top: 0; pointer-events: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; white-space: nowrap; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgb(0 0 0 / .14); }
+.tip div { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.steps small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.steps td.num { vertical-align: bottom; }
+.how summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.how p, .how pre { margin: 10px 0 0; }
+.how pre { padding: 16px 20px; overflow-x: auto; font: 14px/1.6 var(--mono); }
+
 @media (width < 900px) {
   .browse, .two { grid-template-columns: minmax(0, 1fr); }
   .browse { gap: 16px; }
@@ -39,7 +68,15 @@
   .cohorts td.num { font-size: 16px; }
   .facts { justify-content: space-between; gap: 16px; padding: 14px 16px; }
   .two { gap: 24px; }
+  .offer { flex-wrap: wrap; gap: 12px; padding: 14px; }
+  .offer .btn { width: 100%; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair > :last-child { grid-column: 1 / -1; }
+  .chart { padding: 14px 14px 10px; }
+  .steps th, .steps td { padding: 11px 5px; }
+  .steps :is(th, td):nth-child(2) { display: none; } /* day 0, where nothing has happened yet */
+  .how summary { padding: 11px 0; }
   .two th, .two td { padding: 11px 8px; }
-  .cohorts th, .two th { hyphens: auto; overflow-wrap: anywhere; } /* long headings at 320 px, and fonts are wider on some systems */
+  .cohorts th, .two th, .steps th { hyphens: auto; overflow-wrap: anywhere; } /* long headings at 320 px, and fonts are wider on some systems */
   .two td:nth-child(4) { white-space: nowrap; }
 }

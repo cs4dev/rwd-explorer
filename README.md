@@ -12,7 +12,7 @@ It is a small version of how a health data analytics platform is put together, a
 - **OMOP/OHDSI data**, the standard model for observational health research
 - **Supabase/Postgres and SQL**, with cohorts defined in SQL and access enforced by the database
 - **A React micro-frontend shell** that loads two separately built apps at run time ([how it works](#how-it-fits-together))
-- **Jupyter kernel execution**, with rows streamed back as they are read
+- **Jupyter kernel execution**: SQL with rows streamed back as they are read, and a survival analysis in Python
 - **An AI-assisted query helper** that drafts SQL with Claude for you to review and run
 
 ![Four cohorts, with the number of people in each who ever had acute bronchitis](docs/images/cohorts.png)
@@ -35,10 +35,11 @@ Open <http://localhost:3000> and choose **Sign in**. The demo account is already
 ## See it in five minutes
 
 1. **Filter the cohorts.** Pick a condition to see how many people in each cohort ever had it. Open a cohort for its profile and its people.
-2. **Run a query.** Go to **Query** and choose **Run SQL**. Rows appear as they are read, and Stop cancels the statement in the database itself.
-3. **Try to break it.** Run `delete from person`. PostgreSQL refuses, and its own message is shown.
-4. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts page names the command that brings it back.
-5. **Switch language and theme.** English, German or Spanish, light or dark.
+2. **Compare two drugs.** On **Cohorts**, choose **Compare**. Python in the Jupyter kernel works out how many people had a GI bleed after each drug (Kaplan-Meier), and the page shows the code that ran.
+3. **Run a query.** Go to **Query** and choose **Run SQL**. Rows appear as they are read, and Stop cancels the statement in the database itself.
+4. **Try to break it.** Run `delete from person`. PostgreSQL refuses, and its own message is shown.
+5. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts page names the command that brings it back.
+6. **Switch language and theme.** English, German or Spanish, light or dark.
 
 ![A SQL query and its results](docs/images/query.png)
 
@@ -78,7 +79,7 @@ config:
 flowchart TB
   subgraph browser["React micro-frontends, in the browser"]
     shell["<b>Shell</b> :3000<br/>sign-in, navigation"]
-    cohorts["<b>Cohorts app</b> :3001<br/>counts and profiles"]
+    cohorts["<b>Cohorts app</b> :3001<br/>counts, profiles, comparison"]
     query["<b>Query app</b> :3002<br/>SQL and questions"]
     shell -. "Module Federation" .-> cohorts & query
   end
@@ -95,13 +96,14 @@ flowchart TB
 
   api["<b>API</b> :3003<br/>Node, checks the sign-in"]
   claude(["<b>Claude API</b><br/>only drafts SQL"])
-  kernel["<b>Jupyter kernel</b><br/>Python, runs the SQL"]
+  kernel["<b>Jupyter kernel</b><br/>runs SQL and Python"]
 
   shell -- "sign-in" --> envoy
   cohorts -- "reads cohorts" --> envoy
+  cohorts -- "compare two drugs" --> api
   query -- "SQL or a question" --> api
   api -- "question" --> claude
-  api -- "SQL" --> kernel
+  api -- "SQL or comparison" --> kernel
   kernel -- "read only" --> db
   kernel ~~~ claude
 
@@ -124,6 +126,7 @@ flowchart TB
 | [`supabase/migrations`](supabase/migrations) | OMOP tables, cohorts built from SQL definitions, row-level security. |
 | [`services/gateway`](services/gateway) | Envoy, the one address for sign-in and cohort data. |
 | [`services/kernel`](services/kernel), [`services/api/src/kernel.ts`](services/api/src/kernel.ts) | SQL runs in a Jupyter kernel, and rows stream back as they are read. |
+| [`services/kernel/rwd_compare.py`](services/kernel/rwd_compare.py) | The survival analysis: Kaplan-Meier curves with confidence intervals and a log-rank test, in plain Python. |
 | [`services/api/src/ask.ts`](services/api/src/ask.ts) | Claude turns a question into SQL plus an explanation. |
 
 For how the three apps load each other, open [`docs/micro-frontends.html`](docs/micro-frontends.html) from your copy in a browser. It is an interactive explanation.

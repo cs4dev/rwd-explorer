@@ -1,4 +1,4 @@
-import type { Db } from '@rwd/shared'
+import { readConfig, type Db } from '@rwd/shared'
 import { useEffect, useEffectEvent, useState } from 'react'
 
 // Every count here is worked out in the database (RULES R5). This file only asks for it.
@@ -44,6 +44,25 @@ export async function loadConditionInCohort(db: Db, cohort: number, concept: num
     loadCounts(db, concept, signal)
   ])
   return condition.data && { name: condition.data.concept_name, people: counts.get(cohort) ?? 0 }
+}
+
+/** Day, share of people who had the event by then, and the low and high end of its 95% interval. */
+export type Point = [day: number, share: number, low: number, high: number]
+export interface Comparison {
+  days: number[]
+  groups: { name: string, people: number, followed: number[], curve: Point[] }[]
+  p: number
+  leftOut: number
+  elapsedMs: number
+  code: string
+}
+
+/** Comes from the API, because it is worked out in Python and not in the database. */
+export async function loadComparison(db: Db, signal: AbortSignal) {
+  const { data } = await db.auth.getSession()
+  const response = await fetch(`${readConfig('PUBLIC_API_URL')}/compare`, { signal, headers: { authorization: `Bearer ${data.session?.access_token}` } })
+  if (!response.ok) throw new Error(`compare: ${response.status}`)
+  return await response.json() as Comparison
 }
 
 /** Loads again when the key changes, and keeps showing the last data until the new data is there. */

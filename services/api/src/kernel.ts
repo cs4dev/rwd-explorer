@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { WebSocket } from 'ws'
-import type { QueryEvent } from './events.ts'
+import type { KernelEvent } from './events.ts'
 
 const MIME = 'application/vnd.rwd.event+json'
 const START_TIMEOUT_MS = 20_000
@@ -8,7 +8,14 @@ const START_TIMEOUT_MS = 20_000
 const RUN_TIMEOUT_MS = 40_000
 const INTERRUPT_GRACE_MS = 5_000
 
-interface Job { sql: string, limit: number, claims: { sub: string, role: string } }
+interface Claims { sub: string, role: string }
+/** The two things the kernel does. Only the first takes anything from the user. */
+type Job = { sql: string, limit: number, claims: Claims } | { compare: true, claims: Claims }
+
+/** The payload is base64, so nothing the user typed can become Python (RULES R6). */
+const program = (job: Job, payload: string) => 'sql' in job
+  ? `import rwd_query; rwd_query.run("${payload}")`
+  : `import rwd_compare; rwd_compare.run("${payload}")`
 
 interface KernelMessage {
   channel: string
@@ -47,7 +54,7 @@ class Kernel {
   get alive() { return this.socket.readyState === WebSocket.OPEN }
 
   /** Runs one job. Resolves when the kernel is idle again, false if it had to be abandoned. */
-  run(job: Job, emit: (event: QueryEvent) => void, signal: AbortSignal): Promise<boolean> {
+  run(job: Job, emit: (event: KernelEvent) => void, signal: AbortSignal): Promise<boolean> {
     const id = randomUUID()
     const payload = Buffer.from(JSON.stringify(job)).toString('base64')
     return new Promise(resolve => {
@@ -61,9 +68,9 @@ class Kernel {
         signal.removeEventListener('abort', onAbort)
         resolve(reusable)
       }
-      const relay = (event: QueryEvent) => {
+      const relay = (event: KernelEvent) => {
         if (ended || signal.aborted) return
-        ended = event.type === 'done' || event.type === 'error'
+        ended = event.type !== 'columns' && event.type !== 'rows'
         emit(event)
       }
       const offline = () => relay({ type: 'error', kind: 'offline', message: 'The kernel stopped before the query finished.' })
@@ -73,7 +80,7 @@ class Kernel {
         if (message.parent_header.msg_id !== id || message.channel !== 'iopub') return
         if (message.header.msg_type === 'display_data') {
           const event = message.content.data?.[MIME]
-          if (event) relay(event as QueryEvent)
+          if (event) relay(event as KernelEvent)
         } else if (message.header.msg_type === 'status' && message.content.execution_state === 'idle') {
           offline() // Only reaches the browser if the run ended without saying how.
           finish(true)
@@ -97,8 +104,7 @@ class Kernel {
         channel: 'shell',
         header: { msg_id: id, msg_type: 'execute_request', username: 'api', session: id, date: new Date().toISOString(), version: '5.3' },
         parent_header: {}, metadata: {}, buffers: [],
-        // The payload is base64, so nothing the user typed can become Python (RULES R6).
-        content: { code: `import rwd_query; rwd_query.run("${payload}")`, silent: false, store_history: false, user_expressions: {}, allow_stdin: false, stop_on_error: false }
+        content: { code: program(job, payload), silent: false, store_history: false, user_expressions: {}, allow_stdin: false, stop_on_error: false }
       }))
       if (signal.aborted) interrupt()
     })
@@ -145,7 +151,7 @@ export class KernelPool {
     this.size = size
   }
 
-  async run(job: Job, emit: (event: QueryEvent) => void, signal: AbortSignal): Promise<void> {
+  async run(job: Job, emit: (event: KernelEvent) => void, signal: AbortSignal): Promise<void> {
     while (this.busy >= this.size) await new Promise<void>(resolve => this.waiting.push(resolve))
     this.busy++
     try {

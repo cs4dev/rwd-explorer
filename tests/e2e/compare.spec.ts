@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+
+test('AC-20: compares two drugs, and any day can be read from the chart', async ({ page }) => {
+  await page.goto('/cohorts?condition=260139')
+  await page.getByRole('button', { name: 'Compare' }).click()
+  await expect(page).toHaveURL('/cohorts/compare?condition=260139')
+  await expect(page.locator('.pair')).toHaveText('Celecoxib19.8%18.0% to 21.7%1,800 peopleDiclofenac15.0%12.7% to 17.6%830 peopleLog-rank testp = 0.004The gap is unlikely to be chance.')
+  await expect(page.getByText('This shows the method, not a finding.')).toBeVisible()
+  await expect(page.locator('.steps tbody tr')).toHaveText([/6\.3%1,688.*12\.5%1,573.*19\.8%1,438/, /5\.5%783.*10\.3%743.*15\.0%703/])
+
+  const chart = page.getByRole('img', { name: 'People who had a GI bleed' }), tip = page.locator('.tip')
+  await chart.hover()
+  await expect(tip).toContainText(/Day \d+Celecoxib\d+\.\d%Diclofenac/)
+  await page.mouse.move(0, 0)
+  await expect(tip).toHaveCount(0)
+  await page.getByRole('link', { name: 'All cohorts' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(tip).toContainText('Day 90')
+  for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowLeft')
+  await expect(tip).toHaveText('Day 60Celecoxib12.5%Diclofenac10.3%')
+
+  await page.getByText('How this was calculated').click()
+  await expect(page.getByText('64 people are left out')).toBeVisible()
+  await expect(page.locator('.how pre')).toContainText('def kaplan_meier(people):')
+  await page.getByRole('link', { name: 'All cohorts' }).click()
+  await expect(page).toHaveURL('/cohorts?condition=260139')
+})
+
+test('AC-21: says when the calculation is down, and recovers', async ({ page }) => {
+  await page.route('**/localhost:3003/compare', route => route.fulfill({ status: 503, json: { error: 'offline' } }))
+  await page.goto('/cohorts/compare')
+  await expect(page.getByRole('alert')).toContainText('The comparison could not be calculated.')
+  await page.getByRole('link', { name: 'All cohorts' }).click()
+  await expect(page.getByRole('link', { name: 'GI bleed' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.unroute('**/localhost:3003/compare')
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('19.8%').first()).toBeVisible()
+})

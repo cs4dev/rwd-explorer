@@ -2,7 +2,7 @@ FROM python:3.13-slim
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir --requirement requirements.txt
-COPY rwd_query.py /srv/
+COPY rwd_query.py rwd_compare.py /srv/
 ENV PYTHONPATH=/srv PYTHONUNBUFFERED=1
 RUN useradd --create-home kernel
 USER kernel

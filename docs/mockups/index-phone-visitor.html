@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="mockup-version" content="1.2">
+<meta name="mockup-version" content="1.3">
 <meta name="mockup-files" content="All screens=index.html; Clinical researcher=index-clinical-researcher.html; Data analyst=index-data-analyst.html; Hiring reviewer=index-hiring-reviewer.html; Phone visitor=index-phone-visitor.html">
 <meta name="persona" content="phone-visitor">
 <title>Mockup — RWD Explorer · Phone visitor</title>
@@ -174,6 +174,25 @@ theme.apply()
   .update .btn {flex:none;min-height:36px}
   .browse .update {grid-column:1/-1}
   .browse.on:has(.update) {grid-template-rows:auto auto 1fr auto}
+  /* Comparison of two drugs. Line colors checked for color-blind readers on both surfaces. */
+  :root {--one:#234fc9;--two:#eb6834} :root[data-theme="dark"] {--one:#6b93f5;--two:#d95926}
+  .card {display:flex;align-items:center;gap:20px;padding:16px 20px;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+  .card .btn {flex:none;margin-left:auto} .card p {margin-top:2px}
+  .browse .card {grid-column:2} .browse:has(.card) .picker {grid-row:span 2}
+  .browse.on:has(.card) {grid-template-rows:auto auto 1fr auto}
+  .key:before {content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle;background:var(--one)} .key.second:before {background:var(--two)}
+  .key {color:var(--ink);font-weight:600}
+  .pair {display:grid;grid-template-columns:repeat(3,1fr);gap:24px} .pair>div>span {display:block} .pair b {margin:2px 0}
+  .chart {margin:0;padding:18px 20px 12px;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+  .chart figcaption>* {display:block}
+  .plot {position:relative;margin-top:14px;touch-action:pan-y} .plot svg {display:block;width:100%;overflow:visible} .plot svg:focus:not(:focus-visible) {outline:0}
+  .plot text {font-size:12.5px;fill:var(--muted)} .plot .name {fill:var(--ink);font-weight:600;font-size:13px}
+  .plot .grid {stroke:var(--line)} .plot .line {fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .plot .hair {stroke:var(--muted)}
+  .tip {position:absolute;top:0;pointer-events:none;padding:8px 12px;border-radius:8px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 6px 18px rgb(0 0 0/.14);font-size:13px;white-space:nowrap} .tip[hidden] {display:none}
+  .tip div {display:flex;gap:14px} .tip div span:last-child {margin-left:auto;font-variant-numeric:tabular-nums}
+  .steps small {display:block;font-size:13px;color:var(--muted);margin-top:2px} .steps td.num {vertical-align:bottom}
+  .steps td.num small {margin-top:4px}
+  .how summary {cursor:pointer;color:var(--accent);font-weight:600} .how p,.how pre {margin-top:10px} .how .sql {min-height:0;font-size:14px;overflow-x:auto;white-space:pre}
   .account {display:contents} .more {display:none !important}
   /* Phone. In the app this is a media query on the window width; here it follows the persona's device. */
   body[data-device="phone"] {
@@ -208,6 +227,9 @@ theme.apply()
     .facts {gap:16px;padding:14px 16px;justify-content:space-between}
     .two {grid-template-columns:minmax(0,1fr);gap:24px} .two th,.two td {padding:11px 8px} .two td:nth-child(4) {white-space:nowrap}
 
+    .browse .card {flex-wrap:wrap;padding:14px;gap:12px} .card .btn {width:100%}
+    .pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .pair>div:last-child {grid-column:1/-1}
+    .chart {padding:14px 14px 10px} .steps th,.steps td {padding:11px 7px} .steps :is(th,td):nth-child(2) {display:none} .how summary {padding:10px 0} .how .sql {font-size:13px}
     .in-query>.row:has(input) {flex-direction:column;align-items:stretch !important;padding:14px}
     .sql {padding:14px;min-height:150px}
     .keys {display:none}
@@ -227,7 +249,7 @@ theme.apply()
   </aside>
   <nav class="bar">
     <strong class="brand"><span>RWD Explorer<small>Real-world data, answered</small></span></strong>
-    <button class="more" aria-expanded="false" aria-controls="more" data-interactive data-changed="1.2">Menu</button>
+    <button class="more" aria-expanded="false" aria-controls="more" data-interactive>Menu</button>
     <button class="t-cohorts" data-goto="cohorts"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="6" r="3"/><path d="M1 17a6 6 0 0 1 12 0M13 3a3 3 0 0 1 0 6m1 2q5 1 5 6"/></svg>Cohorts</button>
     <button class="t-query" data-goto="query"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 4l6 6-6 6m8 0h9"/></svg>Query</button>
     <div class="account" id="more">
@@ -279,6 +301,8 @@ theme.apply()
       <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td></tr>
       <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td></tr>
     </table>
+    <div class="card" data-changed="1.3"><div><h2>GI bleeds after celecoxib or diclofenac</h2><p class="muted">How many people had one in the 90 days after their first dose, day by day.</p></div>
+      <button class="btn quiet" data-goto="compare">Compare</button></div>
     <div class="states">Review only, other states: <button class="link" data-goto="cohorts-empty">no such condition</button><button class="link" data-goto="cohorts-error">data service down</button><button class="link">Cohorts app not running</button><button class="link" data-goto="cohorts-update">new version released</button></div>
   </section>
 
@@ -293,6 +317,8 @@ theme.apply()
       <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td><td class="num">802 (94%)</td></tr>
       <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td><td class="num">2,543 (94%)</td></tr>
     </table>
+    <div class="card" data-changed="1.3"><div><h2>GI bleeds after celecoxib or diclofenac</h2><p class="muted">How many people had one in the 90 days after their first dose, day by day.</p></div>
+      <button class="btn quiet" data-goto="compare">Compare</button></div>
   </section>
 
   <section class="in-cohorts" data-screen="cohorts-update" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="New version while on Cohorts" data-desc="A new version was released while the page was open. Reload now, or carry on and do it later.">
@@ -334,6 +360,46 @@ theme.apply()
         </table>
         <div class="row" style="margin-top:10px"><span class="muted">People 1 to 25</span><button class="btn quiet push" disabled>Previous</button><button class="btn quiet">Next</button></div></div>
     </div>
+  </section>
+
+  <section class="in-cohorts" data-screen="compare" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Compare two drugs" data-desc="See how many people had a GI bleed after starting each drug, day by day, and how sure that is.">
+    <button class="link" data-goto="cohorts">All cohorts</button>
+    <div><h1>GI bleeds after celecoxib or diclofenac</h1><p class="muted">Share of people with their first GI bleed in the 90 days after their first dose.</p></div>
+    <div class="facts pair" data-changed="1.3">
+      <div><span class="key">Celecoxib</span><b>19.8%</b><span>18.0% to 21.7%</span><span>1,800 people</span></div>
+      <div><span class="key second">Diclofenac</span><b>15.0%</b><span>12.7% to 17.6%</span><span>830 people</span></div>
+      <div><span>Log-rank test</span><b>p = 0.004</b><span>The gap is unlikely to be chance.</span></div>
+    </div>
+    <div class="note warn" data-changed="1.3"><strong>This shows the method, not a finding.</strong><p>The people are made up, and the two groups were not matched for age, sex or illness. Do not draw conclusions about the real drugs.</p></div>
+    <figure class="chart" data-changed="1.3"><figcaption><strong>People who had a GI bleed</strong><span class="muted">By days since the first dose. The shaded bands are 95% confidence intervals.</span></figcaption>
+      <div class="plot" data-interactive></div></figure>
+    <div class="scroller" data-changed="1.3"><table class="steps">
+      <tr><th>Days since the first dose</th><th class="num">0</th><th class="num">30</th><th class="num">60</th><th class="num">90</th></tr>
+      <tr><td><span class="key">Celecoxib</span><small>Had a GI bleed</small><small>Still followed</small></td><td class="num">0%<small>1,800</small></td><td class="num">6.3%<small>1,688</small></td><td class="num">12.5%<small>1,573</small></td><td class="num">19.8%<small>1,438</small></td></tr>
+      <tr><td><span class="key second">Diclofenac</span><small>Had a GI bleed</small><small>Still followed</small></td><td class="num">0%<small>830</small></td><td class="num">5.5%<small>783</small></td><td class="num">10.3%<small>743</small></td><td class="num">15.0%<small>703</small></td></tr>
+    </table></div>
+    <details class="how" data-changed="1.3"><summary data-interactive>How this was calculated</summary>
+      <p>Kaplan-Meier method. People count until their first GI bleed, the end of their records, or day 90. 64 people are left out because their records end before their first dose.</p>
+      <p>Python does this in a Jupyter kernel, with the same read-only access as your own queries. It took 0.3 s.</p>
+<pre class="sql">for day in sorted({day for day, bled in people if bled}):
+    followed = sum(last >= day for last, bled in people)
+    bleeds = sum(last == day and bled for last, bled in people)
+    free *= 1 - bleeds / followed
+    curve.append((day, 1 - free))</pre></details>
+    <div class="states">Review only, other states: <button class="link" data-goto="compare-running">calculating</button><button class="link" data-goto="compare-offline">calculation service down</button></div>
+  </section>
+
+  <section class="in-cohorts" data-screen="compare-running" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Comparison running" data-desc="The calculation takes about a second. Says so, instead of showing an empty chart.">
+    <button class="link" data-goto="cohorts">All cohorts</button>
+    <div><h1>GI bleeds after celecoxib or diclofenac</h1><p class="muted">Share of people with their first GI bleed in the 90 days after their first dose.</p></div>
+    <p class="muted" role="status" data-changed="1.3">Calculating…</p>
+    <button class="link" data-goto="compare">Review only: finish</button>
+  </section>
+
+  <section class="in-cohorts" data-screen="compare-offline" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Comparison not available" data-desc="The service that calculates is down. Says so, and the rest of Cohorts still works.">
+    <button class="link" data-goto="cohorts">All cohorts</button>
+    <div><h1>GI bleeds after celecoxib or diclofenac</h1><p class="muted">Share of people with their first GI bleed in the 90 days after their first dose.</p></div>
+    <div class="note bad" role="alert" data-changed="1.3"><strong>The comparison could not be calculated.</strong><p>The service that calculates it is not running. Start it with <code>docker compose up -d kernel</code>, then try again.</p><button class="btn quiet" data-goto="compare-running">Try again</button></div>
   </section>
 
   <section class="in-cohorts" data-screen="cohorts-empty" data-personas="clinical-researcher phone-visitor" data-title="No such condition" data-desc="The search matches no condition recorded in this dataset. Clearly not a failure.">
@@ -766,6 +832,42 @@ const more=document.querySelector('.more')
 const openMenu=on=>{more.setAttribute('aria-expanded',on);document.querySelector('.device').classList.toggle('menu-open',on)}
 more.onclick=()=>openMenu(more.getAttribute('aria-expanded')==='false')
 addEventListener('hashchange',()=>openMenu(false))
+// The comparison chart: day, share, low and high in hundredths of a percent, from the sample data.
+const curves={Celecoxib:[[0,0,0,0],[5,17,5,52],[6,28,12,67],[7,39,19,81],[8,44,22,89],[9,72,42,124],[10,111,72,172],[11,122,81,185],[12,128,85,192],[13,133,90,198],[14,178,126,251],[15,211,154,289],[16,239,178,321],[17,283,216,371],[18,311,240,403],[19,339,265,434],[20,372,294,471],[21,389,309,489],[22,423,339,526],[23,450,364,557],[24,461,374,569],[25,500,409,612],[26,517,424,630],[27,556,459,672],[28,595,495,715],[29,606,505,727],[30,628,525,751],[31,645,541,769],[32,678,571,805],[33,690,582,817],[34,695,587,823],[35,712,602,841],[37,751,638,883],[38,779,664,912],[39,801,684,936],[40,818,700,954],[41,840,721,978],[42,851,731,990],[43,885,762,1025],[44,912,788,1055],[45,918,793,1061],[46,935,809,1079],[47,979,851,1126],[48,1007,877,1156],[49,1035,903,1185],[50,1046,913,1197],[51,1063,929,1214],[52,1096,960,1250],[53,1118,981,1273],[54,1135,997,1291],[55,1146,1007,1303],[56,1163,1023,1320],[57,1180,1039,1338],[58,1207,1065,1367],[59,1241,1097,1402],[60,1252,1107,1414],[61,1274,1128,1437],[62,1285,1139,1449],[63,1291,1144,1455],[64,1347,1197,1513],[65,1369,1218,1537],[66,1397,1245,1566],[67,1402,1250,1572],[68,1430,1277,1601],[69,1480,1324,1653],[70,1508,1351,1682],[71,1547,1388,1723],[72,1570,1409,1746],[74,1592,1431,1769],[75,1620,1457,1798],[76,1653,1489,1833],[77,1670,1505,1851],[78,1681,1516,1862],[79,1698,1532,1880],[80,1737,1569,1920],[81,1787,1618,1972],[82,1821,1650,2007],[83,1837,1666,2024],[84,1860,1687,2047],[85,1893,1719,2082],[86,1899,1725,2088],[87,1927,1752,2117],[88,1954,1778,2146],[89,1977,1800,2169]],Diclofenac:[[0,0,0,0],[5,48,18,128],[6,72,33,160],[7,84,40,176],[8,133,74,238],[10,157,91,268],[11,193,119,313],[14,205,128,327],[15,229,147,357],[16,253,166,385],[17,289,195,428],[18,325,224,471],[19,349,244,499],[20,373,264,527],[21,386,274,541],[22,398,284,555],[24,446,325,610],[25,470,346,638],[26,494,366,665],[27,554,418,733],[31,579,439,760],[32,603,460,787],[35,615,471,801],[37,627,481,814],[38,663,513,855],[41,675,524,868],[43,687,534,882],[44,723,566,922],[45,748,588,949],[46,772,609,975],[47,796,631,1002],[48,844,674,1055],[49,868,696,1082],[50,880,706,1095],[51,905,728,1121],[53,929,750,1148],[55,953,772,1174],[56,977,794,1200],[57,1001,816,1226],[58,1025,837,1253],[62,1037,848,1266],[64,1050,859,1279],[65,1074,881,1305],[66,1098,903,1331],[67,1134,936,1370],[69,1170,970,1409],[70,1182,981,1422],[71,1207,1003,1448],[72,1219,1014,1461],[73,1231,1025,1474],[74,1267,1059,1513],[75,1291,1081,1539],[76,1315,1103,1565],[77,1328,1114,1578],[78,1352,1137,1604],[79,1364,1148,1617],[80,1376,1159,1630],[81,1388,1170,1643],[83,1400,1181,1655],[84,1424,1204,1681],[85,1436,1215,1694],[87,1449,1226,1707],[88,1485,1260,1746],[89,1497,1271,1759]]}
+const plot=document.querySelector('.plot')
+const at=(points,day)=>points.findLast(p=>p[0]<=day)
+const pct=v=>(v/100).toFixed(1)+'%'
+function draw(){
+  const w=plot.clientWidth, h=w<500?250:320, L=38, R=84, T=8, B=26
+  if(!w)return
+  const x=d=>L+(w-L-R)*d/90, y=v=>T+(h-T-B)*(1-v/2500)
+  const step=(pts,k)=>pts.map((p,i)=>(i?'H'+x(p[0])+'V'+y(p[k]):'M'+x(p[0])+','+y(p[k]))).join('')+'H'+x(90)
+  const back=pts=>'L'+x(90)+','+y(pts.at(-1)[2])+pts.toReversed().map((p,i,a)=>'H'+x(p[0])+(a[i+1]?'V'+y(a[i+1][2]):'')).join('')+'Z'
+  const names=Object.keys(curves), color=i=>'var(--'+['one','two'][i]+')'
+  plot.innerHTML='<svg height="'+h+'" viewBox="0 0 '+w+' '+h+'" tabindex="0" role="img" aria-label="'+translate('People who had a GI bleed')+'">'
+    +[0,500,1000,1500,2000,2500].map(v=>'<path class="grid" d="M'+L+','+y(v)+'H'+(w-R)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v/100+'%</text>').join('')
+    +[0,30,60,90].map(d=>'<text x="'+x(d)+'" y="'+(h-6)+'" text-anchor="middle">'+d+'</text>').join('')
+    +names.map((n,i)=>'<path fill="'+color(i)+'" opacity=".13" d="'+step(curves[n],3)+back(curves[n])+'"/>').join('')
+    +names.map((n,i)=>'<path class="line" stroke="'+color(i)+'" d="'+step(curves[n],1)+'"/><text class="name" x="'+(x(90)+8)+'" y="'+(y(curves[n].at(-1)[1])+4)+'">'+n+'</text>').join('')
+    +'<path class="hair" hidden/></svg><div class="tip" role="status" hidden></div>'
+  const svg=plot.firstChild, hair=svg.querySelector('.hair'), tip=plot.lastChild
+  let day=90
+  const point=d=>{
+    day=Math.max(0,Math.min(90,Math.round(d)))
+    hair.removeAttribute('hidden');hair.setAttribute('d','M'+x(day)+','+T+'V'+(h-B))
+    tip.hidden=false
+    tip.innerHTML='<strong>Day '+day+'</strong>'+names.map((n,i)=>'<div><span class="key '+['','second'][i]+'">'+n+'</span><span>'+pct(at(curves[n],day)[1])+'</span></div>').join('')
+    const left=x(day)+12
+    tip.style.left=Math.max(0,left+tip.offsetWidth>w?Math.min(x(day)-12,w)-tip.offsetWidth:left)+'px'
+  }
+  const leave=()=>{tip.hidden=true;hair.setAttribute('hidden','')}
+  svg.onpointermove=svg.onpointerdown=e=>point((e.clientX-svg.getBoundingClientRect().left-L)/(w-L-R)*90)
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse')leave()}
+  svg.onfocus=()=>{if(svg.matches(':focus-visible'))point(day)}
+  svg.onblur=leave
+  svg.onkeydown=e=>{const by={ArrowLeft:-1,ArrowRight:1}[e.key];if(by){e.preventDefault();e.stopPropagation();point(day+by)}}
+}
+if(plot)new ResizeObserver(draw).observe(plot)
 // "Later" hides the strip and changes nothing else. Opening the screen again brings it back, for review.
 document.querySelectorAll('[data-later]').forEach(b=>b.onclick=()=>{b.closest('.update').hidden=true})
 addEventListener('hashchange',()=>document.querySelectorAll('.update').forEach(u=>u.hidden=false))
@@ -829,7 +931,29 @@ const words = {
     'Your SQL is kept. Start the kernel with':'Ihr SQL bleibt erhalten. Starten Sie den Kernel mit',', then run again.':' und führen Sie die Abfrage erneut aus.',
     'The Cohorts app did not load.':'Die App „Kohorten“ wurde nicht geladen.','It is served separately and nothing answered at its address. Start it with':'Sie wird getrennt bereitgestellt und war unter ihrer Adresse nicht erreichbar. Starten Sie sie mit','. The Query app still works.':'. Die App „Abfrage“ funktioniert weiterhin.',
     'A new version of Cohorts is available.':'Eine neue Version von „Kohorten“ ist verfügbar.','A new version of Query is available.':'Eine neue Version von „Abfrage“ ist verfügbar.',
-    'Reloading keeps your filter and SQL, but clears query results.':'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.','Menu':'Menü','Later':'Später','Reload':'Neu laden'
+    'Reloading keeps your filter and SQL, but clears query results.':'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.','GI bleeds after celecoxib or diclofenac':'GI-Blutungen nach Celecoxib oder Diclofenac',
+    'How many people had one in the 90 days after their first dose, day by day.':'Wie viele Personen in den 90 Tagen nach der ersten Einnahme eine hatten, Tag für Tag.',
+    'Compare':'Vergleichen',
+    'Share of people with their first GI bleed in the 90 days after their first dose.':'Anteil der Personen mit ihrer ersten GI-Blutung in den 90 Tagen nach der ersten Einnahme.',
+    '1,800 people':'1.800 Personen',
+    '830 people':'830 Personen',
+    'Log-rank test':'Log-Rank-Test',
+    'The gap is unlikely to be chance.':'Der Unterschied ist wahrscheinlich kein Zufall.',
+    'This shows the method, not a finding.':'Dies zeigt die Methode, kein Ergebnis.',
+    'The people are made up, and the two groups were not matched for age, sex or illness. Do not draw conclusions about the real drugs.':'Die Personen sind erfunden, und die beiden Gruppen wurden nicht nach Alter, Geschlecht oder Erkrankungen abgeglichen. Ziehen Sie keine Schlüsse über die echten Medikamente.',
+    'People who had a GI bleed':'Personen mit einer GI-Blutung',
+    'By days since the first dose. The shaded bands are 95% confidence intervals.':'Nach Tagen seit der ersten Einnahme. Die schattierten Bereiche sind 95-%-Konfidenzintervalle.',
+    'Days since the first dose':'Tage seit der ersten Einnahme',
+    'Had a GI bleed':'Mit GI-Blutung',
+    'Still followed':'Noch beobachtet',
+    'How this was calculated':'So wurde gerechnet',
+    'Kaplan-Meier method. People count until their first GI bleed, the end of their records, or day 90. 64 people are left out because their records end before their first dose.':'Kaplan-Meier-Methode. Personen zählen bis zu ihrer ersten GI-Blutung, dem Ende ihrer Aufzeichnungen oder Tag 90. 64 Personen fehlen, weil ihre Aufzeichnungen vor der ersten Einnahme enden.',
+    'Python does this in a Jupyter kernel, with the same read-only access as your own queries. It took 0.3 s.':'Python rechnet dies in einem Jupyter-Kernel, mit demselben Lesezugriff wie Ihre eigenen Abfragen. Dauer: 0,3 s.',
+    'Calculating…':'Wird berechnet…',
+    'The comparison could not be calculated.':'Der Vergleich konnte nicht berechnet werden.',
+    'The service that calculates it is not running. Start it with':'Der Dienst, der ihn berechnet, läuft nicht. Starten Sie ihn mit',
+    ', then try again.':' und versuchen Sie es erneut.',
+    'Menu':'Menü','Later':'Später','Reload':'Neu laden'
   },
   es: {
     'Synthetic OMOP dataset':'Conjunto de datos OMOP sintético','2,694 people':'2694 personas','80 recorded conditions':'80 diagnósticos','Synthetic OMOP':'OMOP sintético',
@@ -850,23 +974,45 @@ const words = {
     'Your SQL is kept. Start the kernel with':'Su SQL se conserva. Inicie el kernel con',', then run again.':' y vuelva a ejecutarlo.',
     'The Cohorts app did not load.':'La aplicación Cohortes no se cargó.','It is served separately and nothing answered at its address. Start it with':'Se sirve por separado y no hubo respuesta en su dirección. Iníciela con','. The Query app still works.':'. La aplicación Consulta sigue funcionando.',
     'A new version of Cohorts is available.':'Hay una nueva versión de Cohortes.','A new version of Query is available.':'Hay una nueva versión de Consulta.',
-    'Reloading keeps your filter and SQL, but clears query results.':'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.','Menu':'Menú','Later':'Más tarde','Reload':'Recargar'
+    'Reloading keeps your filter and SQL, but clears query results.':'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.','GI bleeds after celecoxib or diclofenac':'Hemorragias digestivas tras celecoxib o diclofenaco',
+    'How many people had one in the 90 days after their first dose, day by day.':'Cuántas personas tuvieron una en los 90 días tras la primera dosis, día a día.',
+    'Compare':'Comparar',
+    'Share of people with their first GI bleed in the 90 days after their first dose.':'Proporción de personas con su primera hemorragia digestiva en los 90 días tras la primera dosis.',
+    '1,800 people':'1800 personas',
+    '830 people':'830 personas',
+    'Log-rank test':'Prueba log-rank',
+    'The gap is unlikely to be chance.':'Es poco probable que la diferencia se deba al azar.',
+    'This shows the method, not a finding.':'Esto muestra el método, no un hallazgo.',
+    'The people are made up, and the two groups were not matched for age, sex or illness. Do not draw conclusions about the real drugs.':'Las personas son ficticias y los dos grupos no se emparejaron por edad, sexo ni enfermedades. No saque conclusiones sobre los medicamentos reales.',
+    'People who had a GI bleed':'Personas que tuvieron una hemorragia digestiva',
+    'By days since the first dose. The shaded bands are 95% confidence intervals.':'Por días desde la primera dosis. Las bandas sombreadas son intervalos de confianza del 95 %.',
+    'Days since the first dose':'Días desde la primera dosis',
+    'Had a GI bleed':'Con hemorragia digestiva',
+    'Still followed':'Aún en seguimiento',
+    'How this was calculated':'Cómo se calculó',
+    'Kaplan-Meier method. People count until their first GI bleed, the end of their records, or day 90. 64 people are left out because their records end before their first dose.':'Método de Kaplan-Meier. Cada persona cuenta hasta su primera hemorragia digestiva, el final de sus registros o el día 90. Se excluyen 64 personas porque sus registros terminan antes de la primera dosis.',
+    'Python does this in a Jupyter kernel, with the same read-only access as your own queries. It took 0.3 s.':'Python lo calcula en un kernel de Jupyter, con el mismo acceso de solo lectura que sus propias consultas. Tardó 0,3 s.',
+    'Calculating…':'Calculando…',
+    'The comparison could not be calculated.':'No se pudo calcular la comparación.',
+    'The service that calculates it is not running. Start it with':'El servicio que la calcula no está en marcha. Inícielo con',
+    ', then try again.':' y vuelva a intentarlo.',
+    'Menu':'Menú','Later':'Más tarde','Reload':'Recargar'
   }
 }
 // Text with values in it.
 const phrases = {
   de: [[/^People with (.+)$/,'Personen mit „$1“'],[/^(.+?)(?:\.| ·) Cohort ID/,'$1 · Kohorten-ID'],[/(\S+) people with (.+)$/,'$1 Personen mit „$2“'],
     [/^Running(?:,| ·) ([\d.,]+ s)/,'Läuft · $1'],[/\. (\d+) rows so far\.$/,' · bisher $1 Zeilen'],[/Waiting for results/,'Warten auf Ergebnisse'],
-    [/^First (\S+) rows(?: shown, in| ·) /,'Erste $1 Zeilen · '],[/^(\S+) rows · First 3 shown/,'$1 Zeilen · erste 3 angezeigt'],[/^(\d+) rows/,'$1 Zeilen'],[/^1 row\b/,'1 Zeile']],
+    [/^First (\S+) rows(?: shown, in| ·) /,'Erste $1 Zeilen · '],[/^(\S+) rows · First 3 shown/,'$1 Zeilen · erste 3 angezeigt'],[/^(\d+) rows/,'$1 Zeilen'],[/^1 row\b/,'1 Zeile'],[/^Day (\d+)$/,'Tag $1'],[/^p = 0\./,'p = 0,'],[/^(\S+%) to (\S+%)$/,'$1 bis $2']],
   es: [[/^People with (.+)$/,'Personas con «$1»'],[/^(.+?)(?:\.| ·) Cohort ID/,'$1 · ID de cohorte'],[/(\S+) people with (.+)$/,'$1 personas con «$2»'],
     [/^Running(?:,| ·) ([\d.,]+ s)/,'En ejecución · $1'],[/\. (\d+) rows so far\.$/,' · $1 filas hasta ahora'],[/Waiting for results/,'Esperando resultados'],
-    [/^First (\S+) rows(?: shown, in| ·) /,'Primeras $1 filas · '],[/^(\S+) rows · First 3 shown/,'$1 filas · se muestran 3'],[/^(\d+) rows/,'$1 filas'],[/^1 row\b/,'1 fila']]
+    [/^First (\S+) rows(?: shown, in| ·) /,'Primeras $1 filas · '],[/^(\S+) rows · First 3 shown/,'$1 filas · se muestran 3'],[/^(\d+) rows/,'$1 filas'],[/^1 row\b/,'1 fila'],[/^Day (\d+)$/,'Día $1'],[/^p = 0\./,'p = 0,'],[/^(\S+%) to (\S+%)$/,'$1 a $2']]
 }
 const locale = { value: 'en' }
 try { locale.value = localStorage.getItem('rwd-lang') || (navigator.language || 'en').slice(0, 2) } catch (e) {}
 if (!words[locale.value]) locale.value = 'en'
-const numbers = t => t.replace(/\d{1,3}(?:,\d{3})+/g, n => Number(n.replace(/,/g, '')).toLocaleString(locale.value))
-  .replace(/\b(\d+)\.(\d+)(?= s\b)/g, '$1,$2').replace(/(\d)%/g, '$1\u00a0%')
+const numbers = t => t.replace(/\b[1-9]\d{0,2}(?:,\d{3})+/g, n => Number(n.replace(/,/g, '')).toLocaleString(locale.value))
+  .replace(/\b(\d+)\.(\d+)(?= s\b|%)/g, '$1,$2').replace(/(\d)%/g, '$1\u00a0%')
 function translate(text) {
   if (locale.value === 'en') return text
   const key = text.trim(), found = words[locale.value][key]
@@ -874,7 +1020,7 @@ function translate(text) {
   if (!out) {
     out = key
     for (const [from, to] of phrases[locale.value]) out = out.replace(from, to)
-    if (out === key && !/^[\d,.]+( \(\d+%\))?$|^\d+%$/.test(key)) return text
+    if (out === key && !/^[\d,.]+( \(\d+%\))?$|^[\d.]+%$/.test(key)) return text
     out = numbers(out)
   }
   const lead = /^[,.]/.test(key) ? '' : text.match(/^\s*/)[0]

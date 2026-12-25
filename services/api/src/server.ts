@@ -6,7 +6,7 @@ import { PassThrough } from 'node:stream'
 import { z } from 'zod'
 import { Assistant, languages, type Language } from './ask.ts'
 import type { Config } from './config.ts'
-import type { QueryEvent } from './events.ts'
+import type { Comparison, KernelEvent } from './events.ts'
 import { KernelOffline, KernelPool } from './kernel.ts'
 
 const ROW_LIMIT = 1000
@@ -55,7 +55,7 @@ export async function createServer(config: Config, options: { logger?: boolean, 
       if (!body.success) return reply.code(400).send({ error: 'invalid_request' })
       const stopped = whenGone(reply)
       const output = new PassThrough()
-      const emit = (event: QueryEvent) => { output.write(JSON.stringify(event) + '\n') }
+      const emit = (event: KernelEvent) => { output.write(JSON.stringify(event) + '\n') }
       const { sub, role } = request.user
       kernels.run({ sql: body.data.sql, limit: ROW_LIMIT, claims: { sub, role } }, emit, stopped)
         .catch((error: unknown) => {
@@ -66,6 +66,18 @@ export async function createServer(config: Config, options: { logger?: boolean, 
         .finally(() => output.end())
       // no-transform and no buffering: rows should reach the browser as they are read.
       return reply.type('application/x-ndjson').header('cache-control', 'no-store, no-transform').header('x-accel-buffering', 'no').send(output)
+    })
+
+    routes.get('/compare', async (request, reply) => {
+      const { sub, role } = request.user
+      let result: Comparison | undefined
+      try {
+        await kernels.run({ compare: true, claims: { sub, role } }, event => { if (event.type === 'comparison') result = event.result }, whenGone(reply))
+      } catch (error) {
+        if (!(error instanceof KernelOffline)) throw error
+        request.log.warn({ reason: error.message }, 'kernel offline')
+      }
+      return result ?? reply.code(503).send({ error: 'offline' })
     })
 
     routes.post('/ask', async (request, reply) => {

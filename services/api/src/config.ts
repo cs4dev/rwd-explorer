@@ -12,7 +12,7 @@ const schema = z.object({
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   KERNEL_URL: z.url().default('http://127.0.0.1:8888'),
   KERNEL_TOKEN: z.string().min(1),
-  ALLOWED_ORIGINS: z.string().default('http://localhost:3000,http://localhost:3002').transform(v => v.split(',')),
+  ALLOWED_ORIGINS: z.string().default('http://localhost:3000,http://localhost:3001,http://localhost:3002').transform(v => v.split(',')),
   ANTHROPIC_API_KEY: optional,
   /** Questions one visitor may send to Claude in an hour. No limit when unset. */
   ASK_LIMIT_PER_HOUR: optional.pipe(z.coerce.number<string | undefined>().int().positive().optional()),
