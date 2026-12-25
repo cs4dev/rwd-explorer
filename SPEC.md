@@ -1,4 +1,4 @@
-# SPEC — RWD Explorer (v1.2, FROZEN 2026-12-24)
+# SPEC — RWD Explorer (v1.3, FROZEN 2026-12-25)
 
 > The only source of truth for scope + behavior. Changes require a version bump
 > (v1 → v1.1 …) with the changed sections listed — never an edit-in-place during
@@ -7,6 +7,8 @@
 > **v1.1** (2026-12-23, task T-001): the shell offers a reload when a newer version is released. Changed: §2 item 9, §4 item 7, §8 AC-17.
 >
 > **v1.2** (2026-12-24, task T-004): questions to Claude can be limited per visitor. Changed: §5 `POST /ask`, §6.
+>
+> **v1.3** (2026-12-25, task T-005): phone layout. Changed: §2 item 10 and out of scope, §6, §8 AC-18 and AC-19.
 
 ## §1 Purpose
 RWD Explorer is a small open-source web app for exploring a sample dataset in the OMOP common data model. A signed-in user browses cohorts, filters them by condition, runs read-only SQL through a Jupyter kernel, and can ask Claude to draft that SQL from a plain-English question. It is a learning capstone: a miniature of how a real-world-data analytics platform is put together.
@@ -22,8 +24,9 @@ In scope:
 7. Light, dark and system theme. English, German and Spanish interface.
 8. Docker images, README, public repository.
 9. A banner that offers a reload when a newer version of the shell or an opened micro-frontend is released.
+10. A phone layout for every screen.
 
-Out of scope: saving or editing cohorts, result charts, query history, schema browser, export, cloud deployment, mobile layout, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
+Out of scope: saving or editing cohorts, result charts, query history, schema browser, export, cloud deployment, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
 
 ## §3 Domain model
 - OMOP tables, in schema `public`, columns as in CDM 5.3: `person`, `observation_period`, `visit_occurrence`, `condition_occurrence`, `observation`, `drug_exposure`, `drug_era`, `concept`, `cohort_definition`, `cohort`.
@@ -49,7 +52,7 @@ All under the API service. Every route except `/health` requires a valid Supabas
 The browser reads cohorts directly from Supabase with the generated client. It never talks to the kernel gateway or to Claude.
 
 ## §6 Constraints
-Languages: `en`, `de`, `es`. Row limit 1,000. Time limit 30 s. SQL length limit 20,000 characters. Question length limit 1,000 characters. Questions per visitor and hour: no limit unless `ASK_LIMIT_PER_HOUR` is set. Desktop width from 1280 px.
+Languages: `en`, `de`, `es`. Row limit 1,000. Time limit 30 s. SQL length limit 20,000 characters. Question length limit 1,000 characters. Questions per visitor and hour: no limit unless `ASK_LIMIT_PER_HOUR` is set. Window width from 320 px. Below 900 px the phone layout applies: a top bar with a Menu button instead of the sidebar, and one column.
 
 ## §7 Stack
 TypeScript, React, Module Federation, Supabase (PostgreSQL, Auth, PostgREST), Node, Jupyter Kernel Gateway with a Python kernel, Claude API, Docker.
@@ -74,6 +77,8 @@ Mockup `docs/mockups/index.html` and this plan approved by the owner on 2026-12-
 - AC-15 Light, dark and system theme can be chosen and are remembered. [screen: cohorts, query]
 - AC-16 The interface is complete in English, German and Spanish; a missing translation fails the gate. [screen: sign-in, cohorts, query]
 - AC-17 When the shell or an opened micro-frontend has a newer version, a banner names it and offers Reload and Later. Reload brings the new version and keeps the sign-in, filter and SQL. Later hides it until the next release. [screen: cohorts-update, query-update]
+- AC-18 On a phone no page scrolls sideways, buttons and links can be tapped, fields do not make the page zoom, and the Menu button opens the dataset facts, account, language, theme and sign-out. [screen: sign-in, sign-in-error, cohorts, cohort-detail, query]
+- AC-19 On a phone the answer to a tap is on screen: choosing a condition clears the search and folds the list to it, a draft and a result are scrolled into view, and a wide result scrolls inside its own box. [screen: cohorts-filtered, ask-draft, query-result]
 
 `bash harness/validate.sh` exiting 0 is the final criterion.
 

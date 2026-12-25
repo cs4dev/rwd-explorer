@@ -14,11 +14,12 @@ export function ConditionPicker({ language, conditions, chosen, choose }: {
   const matches = conditions.filter(row => `${row.concept_name} ${row.concept_id}`.toLowerCase().includes(term))
 
   // An address with a condition in it can point far down the list.
-  useEffect(() => { list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView?.({ block: 'nearest' }) }, [])
+  useEffect(() => { list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView?.({ block: 'nearest' }) }, [chosen])
 
+  const pick = (concept: number) => { setSearch(''); choose(concept) }
   const enter = (event: KeyboardEvent) => {
     const first = matches[0]
-    if (event.key === 'Enter' && term && first) choose(first.concept_id)
+    if (event.key === 'Enter' && term && first) pick(first.concept_id)
   }
 
   return (
@@ -28,7 +29,7 @@ export function ConditionPicker({ language, conditions, chosen, choose }: {
       </label>
       {matches.length
         ? <ul ref={list}>{matches.map(row => <li key={row.concept_id}>
-          <button aria-pressed={row.concept_id === chosen} onClick={() => choose(row.concept_id)}>{row.concept_name}<small>{row.concept_id}</small></button>
+          <button aria-pressed={row.concept_id === chosen} onClick={() => pick(row.concept_id)}>{row.concept_name}<small>{row.concept_id}</small></button>
         </li>)}</ul>
         : <Note title={t('noMatch', { term: search.trim() })}><p>{t('noMatchHint')}</p></Note>}
       {chosen === undefined

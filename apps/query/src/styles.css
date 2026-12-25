@@ -13,3 +13,16 @@
 .scroll table { box-shadow: none; overflow: visible; font: 14px/1.5 var(--mono); }
 .scroll th { position: sticky; top: 0; background: var(--surface); font: 600 13px/1.5 var(--mono); }
 .scroll td { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 8ch; max-width: 60ch; }
+
+@media (width < 900px) {
+  .ask { flex-direction: column; align-items: stretch; padding: 14px; }
+  .ask label { flex: none; }
+  .sql { min-height: 150px; padding: 14px; font-size: 16px; }
+  @supports not (field-sizing: content) { .sql { min-height: 240px; } }
+  .keys { display: none; }
+  .up { scroll-margin-top: 16px; }
+  /* A wide result scrolls inside its own box instead of squeezing its columns. */
+  .scroll table { width: max-content; min-width: 100%; }
+  .scroll th { white-space: nowrap; }
+  .scroll td { max-width: 24ch; } /* a long name wraps, so the count beside it stays in view */
+}

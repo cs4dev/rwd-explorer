@@ -1,15 +1,20 @@
 import { formatNumber, Note, rich, translator, type Language } from '@rwd/shared'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Cell } from './api.ts'
 import { messages } from './messages.ts'
+import { bringUp } from './phone.ts'
 import type { Failure, Run } from './useRun.ts'
 
 /** The run button, what is happening, any problem, and the table. */
 export function Results({ language, run, children }: { language: Language, run: Run | undefined, children: ReactNode }) {
   const t = translator(messages, language)
+  const row = useRef<HTMLDivElement>(null)
+  // Once per run, when there is something to see.
+  const answered = run && (run.rows.length > 0 || run.phase !== 'running') ? run.startedAt : undefined
+  useEffect(() => { if (answered) bringUp(row.current) }, [answered])
   return <>
-    <div className="row">{children}
-      <span role="status">{run ? <Summary language={language} run={run} /> : <span className="muted">{t('shortcut')}</span>}</span>
+    <div className="row up" ref={row}>{children}
+      <span role="status">{run ? <Summary language={language} run={run} /> : <span className="muted keys">{t('shortcut')}</span>}</span>
     </div>
     {!run && <p className="muted">{t('resultsHere')}</p>}
     {run?.failure && <Problem language={language} failure={run.failure} />}

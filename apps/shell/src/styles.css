@@ -40,3 +40,38 @@
 .welcome aside svg { position: absolute; bottom: 0; left: 0; width: 100%; }
 .welcome main { position: relative; display: grid; padding: 64px 32px; }
 .welcome .lang { position: absolute; top: 28px; right: 32px; }
+
+/* Wide windows show everything in the sidebar. A phone puts part of it behind the Menu button. */
+.more { display: contents; }
+.menu { display: none; }
+
+@media (width < 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .rail { position: static; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; padding: 10px 16px; }
+  .rail .brand { margin: 0; }
+  .menu { display: block; min-height: 44px; padding: 0 14px; border: 1px solid var(--rail-line); border-radius: 7px; background: none; color: var(--rail-ink); font: inherit; cursor: pointer; }
+  .rail nav { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rail nav a { justify-content: center; }
+  .more { display: none; grid-column: 1 / -1; padding: 12px 0 6px; border-top: 1px solid var(--rail-line); }
+  .more.open { display: grid; gap: 8px; }
+  .dataset { margin: 0; line-height: 1.6; }
+  .account { margin: 0; }
+  .who { padding: 0; border: 0; }
+  .theme span { padding: 12px 0; }
+
+  .update { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+  .update svg { display: none; }
+  .update div { flex: 1 0 100%; }
+  .update .btn { flex: 1; min-height: 44px; }
+
+  .welcome { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .welcome aside { padding: 18px 16px 20px; }
+  .welcome .brand { font-size: 18px; }
+  .welcome .brand small { font-size: 12px; }
+  .welcome aside p { margin-top: 16px; font-size: 14px; }
+  .welcome aside b { font-size: 28px; letter-spacing: -1px; }
+  .welcome aside svg { display: none; }
+  .welcome main { padding: 20px 16px 40px; align-items: start; }
+  .welcome .lang { top: 18px; right: 16px; }
+  .welcome h1 { padding-right: 130px; } /* room for the language choice */
+}

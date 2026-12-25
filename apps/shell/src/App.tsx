@@ -1,5 +1,5 @@
 import { addressOf, Brand, chooseTheme, formatNumber, LanguageSelect, Link, Note, sample, SignIn, themes, translator, usePreferences, useSession, type Db, type Language } from '@rwd/shared'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { messages } from './messages.ts'
 import { remotes, type RemoteName } from './remotes.ts'
 import { RemoteView } from './RemoteView.tsx'
@@ -15,6 +15,7 @@ export function App({ db }: { db: Db }) {
   const { language, theme } = usePreferences()
   const session = useSession(db)
   const { address, go } = useAddress()
+  const [menu, setMenu] = useState(false)
   const t = translator(messages, language)
   const route = match(address)
   const landing = route.page === 'landing'
@@ -30,19 +31,22 @@ export function App({ db }: { db: Db }) {
       <title>{title ? `${title} · RWD Explorer` : 'RWD Explorer'}</title>
       <div className="rail">
         <Brand />
+        <button className="menu" aria-expanded={menu} aria-controls="more" onClick={() => setMenu(!menu)}>{t('menu')}</button>
         <nav aria-label={t('navigation')}>{remotes.map(name =>
-          <Link key={name} href={`/${name}`} go={() => go(`/${name}`)} current={route.page === 'remote' && route.name === name}>
+          <Link key={name} href={`/${name}`} go={() => { setMenu(false); go(`/${name}`) }} current={route.page === 'remote' && route.name === name}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={icons[name]} /></svg>{t(name)}
           </Link>)}
         </nav>
-        <div className="dataset"><b>{t('datasetShort')}</b>{t('people', { count: formatNumber(sample.people, language) })}<br />{t('conditions', { count: String(sample.conditions) })}</div>
-        <div className="account">
-          <span className="who">{session.user.email}</span>
-          <LanguageSelect />
-          <fieldset className="theme"><legend>{t('theme')}</legend>
-            {themes.map(name => <label key={name}><input type="radio" name="theme" checked={theme === name} onChange={() => chooseTheme(name)} /><span>{t(name)}</span></label>)}
-          </fieldset>
-          <button onClick={() => void db.auth.signOut({ scope: 'local' })}>{t('signOut')}</button>
+        <div id="more" className={menu ? 'more open' : 'more'}>
+          <div className="dataset"><b>{t('datasetShort')}</b>{t('people', { count: formatNumber(sample.people, language) })}<br />{t('conditions', { count: String(sample.conditions) })}</div>
+          <div className="account">
+            <span className="who">{session.user.email}</span>
+            <LanguageSelect />
+            <fieldset className="theme"><legend>{t('theme')}</legend>
+              {themes.map(name => <label key={name}><input type="radio" name="theme" checked={theme === name} onChange={() => chooseTheme(name)} /><span>{t(name)}</span></label>)}
+            </fieldset>
+            <button onClick={() => { setMenu(false); void db.auth.signOut({ scope: 'local' }) }}>{t('signOut')}</button>
+          </div>
         </div>
       </div>
       <div className="content">

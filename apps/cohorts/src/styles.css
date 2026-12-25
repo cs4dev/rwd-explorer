@@ -26,3 +26,19 @@
 .meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 .pages { margin-top: 10px; }
 [aria-busy=true] tbody { opacity: .6; }
+
+@media (width < 900px) {
+  .browse, .two { grid-template-columns: minmax(0, 1fr); }
+  .browse { gap: 16px; }
+  .picker { padding: 14px; }
+  .picker ul { max-height: 220px; } /* cuts through the fourth row, which shows that it scrolls */
+  /* Once a condition is chosen the list folds to that one, so the counts are in view. Typing opens it again. */
+  .picker:has([aria-pressed=true]):has(input:placeholder-shown) li:not(:has([aria-pressed=true])) { display: none; }
+  .cohorts td { padding: 14px 12px; }
+  .cohorts td.num { font-size: 16px; }
+  .facts { justify-content: space-between; gap: 16px; padding: 14px 16px; }
+  .two { gap: 24px; }
+  .two th, .two td { padding: 11px 8px; }
+  .two th { hyphens: auto; overflow-wrap: anywhere; } /* long German headings at 320 px */
+  .two td:nth-child(4) { white-space: nowrap; }
+}

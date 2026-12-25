@@ -19,6 +19,7 @@ Run each command exactly as written, from the repo root, one per call: no `./`, 
 - clinical-researcher — desktop, reads counts, little SQL.
 - data-analyst — desktop, lives in the SQL editor.
 - hiring-reviewer — opens the repo and has five minutes.
+- phone-visitor — opens the live link on a phone, taps, writes no SQL.
 
 ## File map (detail in docs/dev-map.md)
 - `apps/{shell,cohorts,query}` three separately built React apps. `packages/shared` their contract, styles and translation helper.

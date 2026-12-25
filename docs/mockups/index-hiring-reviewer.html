@@ -5,8 +5,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="mockup-version" content="1.1">
-<meta name="mockup-files" content="All screens=index.html; Clinical researcher=index-clinical-researcher.html; Data analyst=index-data-analyst.html; Hiring reviewer=index-hiring-reviewer.html">
+<meta name="mockup-version" content="1.2">
+<meta name="mockup-files" content="All screens=index.html; Clinical researcher=index-clinical-researcher.html; Data analyst=index-data-analyst.html; Hiring reviewer=index-hiring-reviewer.html; Phone visitor=index-phone-visitor.html">
 <meta name="persona" content="hiring-reviewer">
 <title>Mockup — RWD Explorer · Hiring reviewer</title>
 <script>
@@ -174,6 +174,49 @@ theme.apply()
   .update .btn {flex:none;min-height:36px}
   .browse .update {grid-column:1/-1}
   .browse.on:has(.update) {grid-template-rows:auto auto 1fr auto}
+  .account {display:contents} .more {display:none !important}
+  /* Phone. In the app this is a media query on the window width; here it follows the persona's device. */
+  body[data-device="phone"] {
+    --frame-w:390px; --frame-h:780px; --tap:44px; overflow-wrap:break-word;
+    .device,.device:has(.bare.on) {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+    .device section {padding:20px 16px 40px;gap:16px}
+    h1 {font-size:28px}
+    .field,.sql {font-size:16px} /* smaller text makes an iPhone zoom in on focus */
+    .btn,.link,.lang {min-height:44px} .link {display:inline-flex;align-items:center} .states .link {min-height:0}
+
+    .identity {padding:18px 16px 20px}
+    .identity .brand {font-size:18px} .identity .brand small {font-size:12px}
+    .identity p {margin:16px 0 0;font-size:14px} .identity b {font-size:28px;letter-spacing:-1px} .identity svg {display:none}
+    .center,.bare .states {width:100%;margin:0} .center h1 {padding-right:130px}
+    .bare .lang {top:18px;right:16px}
+
+    .bar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:10px 16px} .device:has(.bare.on) .bar {display:none}
+    .bar .brand {margin:0}
+    .bar .more {display:flex !important;justify-self:end;border:1px solid #48608a}
+    .bar .t-cohorts,.bar .t-query {justify-content:center}
+    .bar .t-cohorts {margin-top:6px} .bar .t-query {margin-top:6px}
+    .account {display:none;grid-column:1/-1;gap:8px;padding:12px 0 6px;margin-top:6px;border-top:1px solid #48608a}
+    .menu-open .account {display:grid}
+    .account .dataset {margin:0;line-height:1.6} .account .who {margin:0;padding:0;border:0} .account .lang,.account .theme {margin:0}
+    .theme span {padding:12px 0}
+
+    .browse.on {display:flex} .browse>* {width:100%}
+    .picker {padding:14px} .picker .choices {max-height:210px;overflow-y:auto}
+    /* Once a condition is chosen the list folds to that one, so the counts are in view. Typing opens it again. */
+    .picker:has(.active):has(input:placeholder-shown) .choices button:not(.active) {display:none}
+    th,td {padding:12px} .browse td {padding:14px 12px} .browse td.num {font-size:16px}
+    .facts {gap:16px;padding:14px 16px;justify-content:space-between}
+    .two {grid-template-columns:minmax(0,1fr);gap:24px} .two th,.two td {padding:11px 8px} .two td:nth-child(4) {white-space:nowrap}
+
+    .in-query>.row:has(input) {flex-direction:column;align-items:stretch !important;padding:14px}
+    .sql {padding:14px;min-height:150px}
+    .keys {display:none}
+    .in-query table {display:block;overflow-x:auto;white-space:nowrap} .in-query tbody {display:table;min-width:100%}
+    .in-query .note pre {white-space:pre;overflow-x:auto;max-width:100%} .note>* {min-width:0}
+
+    .update {flex-wrap:wrap;gap:10px;margin:-20px -16px 0;padding:12px 16px;width:auto;align-self:stretch}
+    .update svg {display:none} .update div {flex:1 0 100%} .update .btn {flex:1;min-height:44px}
+  }
 </style>
 </head>
 <body data-device="desktop">
@@ -184,8 +227,10 @@ theme.apply()
   </aside>
   <nav class="bar">
     <strong class="brand"><span>RWD Explorer<small>Real-world data, answered</small></span></strong>
+    <button class="more" aria-expanded="false" aria-controls="more" data-interactive data-changed="1.2">Menu</button>
     <button class="t-cohorts" data-goto="cohorts"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="6" r="3"/><path d="M1 17a6 6 0 0 1 12 0M13 3a3 3 0 0 1 0 6m1 2q5 1 5 6"/></svg>Cohorts</button>
     <button class="t-query" data-goto="query"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 4l6 6-6 6m8 0h9"/></svg>Query</button>
+    <div class="account" id="more">
     <div class="dataset"><b>Synthetic OMOP</b>2,694 people<br>80 recorded conditions</div>
     <span class="who">demo@rwd-explorer.local</span>
     <select class="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option></select>
@@ -195,9 +240,10 @@ theme.apply()
       <label><input type="radio" name="theme" value="system"><span>System</span></label>
     </fieldset>
     <button data-goto="sign-in">Sign out</button>
+    </div>
   </nav>
 
-  <section class="bare" data-screen="sign-in" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="Sign in" data-desc="Sign in to read the sample dataset. The demo account is already filled in.">
+  <section class="bare" data-screen="sign-in" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Sign in" data-desc="Sign in to read the sample dataset. The demo account is already filled in.">
     <select class="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option></select>
     <div class="center">
       <div><h1>Sign in</h1><p class="muted">Use the read-only demo account.</p></div>
@@ -209,7 +255,7 @@ theme.apply()
     <div class="states">Review only, other states: <button class="link" data-goto="sign-in-error">wrong password</button></div>
   </section>
 
-  <section class="bare" data-screen="sign-in-error" data-personas="clinical-researcher hiring-reviewer" data-title="Sign in failed" data-desc="The email or password was wrong. What was typed stays in place.">
+  <section class="bare" data-screen="sign-in-error" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Sign in failed" data-desc="The email or password was wrong. What was typed stays in place.">
     <select class="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option></select>
     <div class="center">
       <h1>Sign in</h1>
@@ -221,7 +267,7 @@ theme.apply()
     </div>
   </section>
 
-  <section class="in-cohorts" data-screen="cohorts" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="Cohorts" data-desc="See every cohort and its size. Pick a condition to narrow the counts.">
+  <section class="in-cohorts" data-screen="cohorts" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Cohorts" data-desc="See every cohort and its size. Pick a condition to narrow the counts.">
     <h1>Cohorts</h1>
     <aside class="picker"><label>Condition<input class="field" placeholder="Name or concept ID" type="search"></label>
       <div class="choices"><button data-goto="cohorts-filtered">Acute bronchitis<small>260139</small></button></div>
@@ -233,10 +279,10 @@ theme.apply()
       <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td></tr>
       <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td></tr>
     </table>
-    <div class="states">Review only, other states: <button class="link">no such condition</button><button class="link">data service down</button><button class="link" data-goto="panel-unavailable">Cohorts app not running</button><button class="link" data-goto="cohorts-update" data-changed="1.1">new version released</button></div>
+    <div class="states">Review only, other states: <button class="link">no such condition</button><button class="link">data service down</button><button class="link" data-goto="panel-unavailable">Cohorts app not running</button><button class="link" data-goto="cohorts-update">new version released</button></div>
   </section>
 
-  <section class="in-cohorts" data-screen="cohorts-filtered" data-personas="clinical-researcher hiring-reviewer" data-title="Cohorts, filtered by condition" data-desc="Each cohort now shows how many of its people ever had the chosen condition.">
+  <section class="in-cohorts" data-screen="cohorts-filtered" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Cohorts, filtered by condition" data-desc="Each cohort now shows how many of its people ever had the chosen condition.">
     <h1>Cohorts</h1>
     <aside class="picker"><label>Condition<input class="field" placeholder="Name or concept ID" type="search"></label>
       <div class="choices"></div><button class="btn quiet" data-goto="cohorts">Clear condition</button></aside>
@@ -249,8 +295,8 @@ theme.apply()
     </table>
   </section>
 
-  <section class="in-cohorts" data-screen="cohorts-update" data-personas="clinical-researcher hiring-reviewer" data-title="New version while on Cohorts" data-desc="A new version was released while the page was open. Reload now, or carry on and do it later.">
-    <div class="update" role="status" data-changed="1.1"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
+  <section class="in-cohorts" data-screen="cohorts-update" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="New version while on Cohorts" data-desc="A new version was released while the page was open. Reload now, or carry on and do it later.">
+    <div class="update" role="status"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
       <div><strong>A new version of Cohorts is available.</strong><p>Reloading keeps your filter and SQL, but clears query results.</p></div>
       <button class="btn quiet" data-later data-interactive>Later</button><button class="btn" data-goto="cohorts-filtered">Reload</button></div>
     <h1>Cohorts</h1>
@@ -265,7 +311,7 @@ theme.apply()
     </table>
   </section>
 
-  <section class="in-cohorts" data-screen="cohort-detail" data-personas="clinical-researcher hiring-reviewer" data-title="Cohort detail" data-desc="Check who is in the cohort: age, sex, common conditions, and the people themselves.">
+  <section class="in-cohorts" data-screen="cohort-detail" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Cohort detail" data-desc="Check who is in the cohort: age, sex, common conditions, and the people themselves.">
     <button class="link" data-goto="cohorts">All cohorts</button>
     <div><h1>GI bleed</h1><p class="muted">First gastrointestinal hemorrhage. Cohort ID <span class="mono">3</span></p></div>
     <div class="facts"><div><b>479</b>people</div><div><b>51%</b>female</div><div><b>41</b>median age at entry</div></div>
@@ -290,7 +336,7 @@ theme.apply()
     </div>
   </section>
 
-  <section class="in-query" data-screen="query" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="Query" data-desc="Ask a question in plain English, or write SQL directly.">
+  <section class="in-query" data-screen="query" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Query" data-desc="Ask a question in plain English, or write SQL directly.">
     <h1>Query</h1>
     <div class="row" style="align-items:end"><label style="flex:1">Ask Claude<input class="field" value="How many people had acute bronchitis, by sex?"></label>
       <button class="btn quiet" data-goto="ask-draft">Draft SQL</button></div>
@@ -300,12 +346,12 @@ from condition_occurrence co
 join concept c on c.concept_id = co.condition_concept_id
 group by c.concept_name
 order by people desc</pre>
-    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span class="muted">⌘ / Ctrl + Enter</span></div>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span class="muted keys">⌘ / Ctrl + Enter</span></div>
     <div class="note"><p>Results appear here.</p></div>
-    <div class="states">Review only, other states: <button class="link">SQL mistake</button><button class="link">tries to change data</button><button class="link">query service down</button><button class="link" data-goto="ask-unavailable">no Claude API key</button><button class="link" data-goto="query-update" data-changed="1.1">new version released</button></div>
+    <div class="states">Review only, other states: <button class="link">SQL mistake</button><button class="link">tries to change data</button><button class="link">query service down</button><button class="link" data-goto="ask-unavailable">no Claude API key</button><button class="link" data-goto="query-update">new version released</button></div>
   </section>
 
-  <section class="in-query" data-screen="ask-draft" data-personas="clinical-researcher hiring-reviewer" data-title="Review the drafted SQL" data-desc="Read what the draft does before running it. Nothing has run yet.">
+  <section class="in-query" data-screen="ask-draft" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Review the drafted SQL" data-desc="Read what the draft does before running it. Nothing has run yet.">
     <h1>Query</h1>
     <div class="row" style="align-items:end"><label style="flex:1">Ask Claude<input class="field" value="How many people had acute bronchitis, by sex?"></label>
       <button class="btn quiet" data-goto="ask-draft">Draft again</button></div>
@@ -327,7 +373,7 @@ group by g.concept_name</pre>
     <div class="row"><button class="btn" data-goto="query-running">Run SQL</button></div>
   </section>
 
-  <section class="in-query" data-screen="query-running" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="Query running" data-desc="Results arrive as they are read. Stop at any time.">
+  <section class="in-query" data-screen="query-running" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Query running" data-desc="Results arrive as they are read. Stop at any time.">
     <h1>Query</h1>
 <pre class="sql">select c.concept_name, count(distinct co.person_id) as people
 from condition_occurrence co
@@ -343,7 +389,7 @@ order by people desc</pre>
     </table>
   </section>
 
-  <section class="in-query" data-screen="query-result" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="Query result" data-desc="Read the table. Row count, time and any cut-off are stated.">
+  <section class="in-query" data-screen="query-result" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Query result" data-desc="Read the table. Row count, time and any cut-off are stated.">
     <h1>Query</h1>
 <pre class="sql" contenteditable data-interactive>select person_id, condition_concept_id, condition_start_date
 from condition_occurrence
@@ -359,8 +405,8 @@ order by condition_start_date</pre>
     </table>
   </section>
 
-  <section class="in-query" data-screen="query-update" data-personas="clinical-researcher data-analyst hiring-reviewer" data-title="New version while on Query" data-desc="Results are on screen, so nothing reloads by itself. The strip says what a reload clears.">
-    <div class="update" role="status" data-changed="1.1"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
+  <section class="in-query" data-screen="query-update" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="New version while on Query" data-desc="Results are on screen, so nothing reloads by itself. The strip says what a reload clears.">
+    <div class="update" role="status"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
       <div><strong>A new version of Query is available.</strong><p>Reloading keeps your filter and SQL, but clears query results.</p></div>
       <button class="btn quiet" data-later data-interactive>Later</button><button class="btn" data-goto="query">Reload</button></div>
     <h1>Query</h1>
@@ -637,7 +683,7 @@ function choose(c){
   filtered.querySelectorAll('tr[data-goto]').forEach((row,i)=>{
     row.cells[3].textContent=c[i+2].toLocaleString('en-US')+' ('+Math.round(100*c[i+2]/row.dataset.total)+'%)'
   })
-  filtered.querySelectorAll('.choices button').forEach(b=>b.classList.toggle('active',b.dataset.id==c[1]))
+  document.querySelectorAll('[data-screen=cohorts-filtered] .choices button,[data-screen=cohorts-update] .choices button').forEach(b=>b.classList.toggle('active',b.dataset.id==c[1]))
 }
 for(const picker of document.querySelectorAll('.picker')){
   const page=picker.parentElement, list=picker.querySelector('.choices'), input=picker.querySelector('input')
@@ -698,6 +744,11 @@ if(retrySearch)retrySearch.oninput=()=>{
   mockup.go('cohorts')
   requestAnimationFrame(()=>search.focus())
 }
+// Phone: the Menu button opens the account area. Going to another screen closes it.
+const more=document.querySelector('.more')
+const openMenu=on=>{more.setAttribute('aria-expanded',on);document.querySelector('.device').classList.toggle('menu-open',on)}
+more.onclick=()=>openMenu(more.getAttribute('aria-expanded')==='false')
+addEventListener('hashchange',()=>openMenu(false))
 // "Later" hides the strip and changes nothing else. Opening the screen again brings it back, for review.
 document.querySelectorAll('[data-later]').forEach(b=>b.onclick=()=>{b.closest('.update').hidden=true})
 addEventListener('hashchange',()=>document.querySelectorAll('.update').forEach(u=>u.hidden=false))
@@ -761,7 +812,7 @@ const words = {
     'Your SQL is kept. Start the kernel with':'Ihr SQL bleibt erhalten. Starten Sie den Kernel mit',', then run again.':' und führen Sie die Abfrage erneut aus.',
     'The Cohorts app did not load.':'Die App „Kohorten“ wurde nicht geladen.','It is served separately and nothing answered at its address. Start it with':'Sie wird getrennt bereitgestellt und war unter ihrer Adresse nicht erreichbar. Starten Sie sie mit','. The Query app still works.':'. Die App „Abfrage“ funktioniert weiterhin.',
     'A new version of Cohorts is available.':'Eine neue Version von „Kohorten“ ist verfügbar.','A new version of Query is available.':'Eine neue Version von „Abfrage“ ist verfügbar.',
-    'Reloading keeps your filter and SQL, but clears query results.':'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.','Later':'Später','Reload':'Neu laden'
+    'Reloading keeps your filter and SQL, but clears query results.':'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.','Menu':'Menü','Later':'Später','Reload':'Neu laden'
   },
   es: {
     'Synthetic OMOP dataset':'Conjunto de datos OMOP sintético','2,694 people':'2694 personas','80 recorded conditions':'80 diagnósticos','Synthetic OMOP':'OMOP sintético',
@@ -782,7 +833,7 @@ const words = {
     'Your SQL is kept. Start the kernel with':'Su SQL se conserva. Inicie el kernel con',', then run again.':' y vuelva a ejecutarlo.',
     'The Cohorts app did not load.':'La aplicación Cohortes no se cargó.','It is served separately and nothing answered at its address. Start it with':'Se sirve por separado y no hubo respuesta en su dirección. Iníciela con','. The Query app still works.':'. La aplicación Consulta sigue funcionando.',
     'A new version of Cohorts is available.':'Hay una nueva versión de Cohortes.','A new version of Query is available.':'Hay una nueva versión de Consulta.',
-    'Reloading keeps your filter and SQL, but clears query results.':'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.','Later':'Más tarde','Reload':'Recargar'
+    'Reloading keeps your filter and SQL, but clears query results.':'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.','Menu':'Menú','Later':'Más tarde','Reload':'Recargar'
   }
 }
 // Text with values in it.

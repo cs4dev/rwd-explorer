@@ -9,6 +9,7 @@
 `[mockup]` = every fast/full task that adds or changes a screen or flow (GUI projects): personas named first (step 0), then a static-HTML mockup the human approves before any spec, design, or code.
 
 ## Active
+
 _None._
 
 ## Bugs spotted (not yet tasks)
@@ -51,3 +52,10 @@ _None._
 - **Artifacts:** `docs/tasks/T-004/`
 - **Open:** the new German and Spanish texts have not been read by a native speaker.
 - **Lesson:** the shortcut test pressed the keys inside the editor, so it could not notice that they did nothing elsewhere.
+
+### T-005 — Phone layout (2026-12-25)
+- **Stage:** built, not deployed. SPEC v1.3, mockup 1.2. Full gate PASS on 2026-12-25.
+- **Delivered:** below 900 px a top bar with a Menu button replaces the sidebar, every page is one column, and drafts and results are scrolled into view.
+- **Artifacts:** `docs/tasks/T-005/`, `docs/personas/phone-visitor.md`
+- **Open:** checked in Chrome's phone mode only, not on a real iPhone or Android phone.
+- **Lesson:** a long German heading overflowed at 320 px although the mockup fitted. Test the narrowest window in German.

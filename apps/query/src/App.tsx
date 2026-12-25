@@ -2,6 +2,7 @@ import { Note, rich, translator, type RemoteProps } from '@rwd/shared'
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react'
 import { ApiProblem, canAsk, draftSql, type Draft } from './api.ts'
 import { messages } from './messages.ts'
+import { bringUp } from './phone.ts'
 import { Results } from './Results.tsx'
 import styles from './styles.css?inline'
 import { useRun } from './useRun.ts'
@@ -101,7 +102,7 @@ export default function App({ db, language }: RemoteProps) {
     {!off && ask.phase === 'failed' && (ask.reason === 'unanswerable'
       ? <Note title={t('unanswerable')}><p>{ask.explanation}</p></Note>
       : <Note tone="bad" title={t(askFailures[ask.reason][0])}><p>{rich(t(askFailures[ask.reason][1]))}</p></Note>)}
-    {draft && <Note tone="warn" title={t('draftReady')}><p>{draft.explanation} {t('draftCheck')}</p></Note>}
+    {draft && <div className="up" key={draft.explanation} ref={bringUp}><Note tone="warn" title={t('draftReady')}><p>{draft.explanation} {t('draftCheck')}</p></Note></div>}
 
     <label>{t('sql')}
       <textarea className={`sql ${draft ? 'draft' : ''}`} spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={20_000}
