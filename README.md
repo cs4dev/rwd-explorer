@@ -40,6 +40,14 @@ Open <http://localhost:3000> and choose **Sign in**. The demo account is already
 
 ![A SQL query and its results](docs/images/query.png)
 
+On a phone, a top bar replaces the sidebar and every page is one column:
+
+<p>
+  <img src="docs/images/phone-cohorts.png" width="32%" alt="On a phone: the chosen condition above the four cohorts and their counts">
+  <img src="docs/images/phone-cohort.png" width="32%" alt="On a phone: one cohort, with its size, share of women, median age and most common conditions">
+  <img src="docs/images/phone-query.png" width="32%" alt="On a phone: the Run SQL button with the query results below it">
+</p>
+
 ### Turn on "Ask Claude" (optional)
 
 Everything else works without it. Create an API key at <https://platform.claude.com/>, put it in `.env` as `ANTHROPIC_API_KEY=...`, then run `docker compose up -d api`.
