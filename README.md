@@ -155,6 +155,8 @@ The last one decides whether a change is done, and CI runs the same script. On a
 
 The project was built with AI, inside written limits: [`SPEC.md`](SPEC.md) says what the app does, [`RULES.md`](RULES.md) what must stay true, and [`docs/dev-map.md`](docs/dev-map.md) where things live.
 
+To report a bug or propose a change, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## The data
 
 `npm run setup` downloads the sample from a fixed commit and checks its SHA-256. It is not in this repository. Two things about it are worth knowing:
