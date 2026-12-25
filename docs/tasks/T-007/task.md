@@ -22,3 +22,4 @@
 - 2026-12-25 tried both on the sample, built the mockup in the main session. Waiting for the owner's approval.
 - 2026-12-25 the owner approved mockup 1.4. SPEC v1.5, then built in the main session. The mockup's cohort list still shows four cohorts, and the app shows six.
 - 2026-12-25 checked against `scikit-learn` (scores within 0.000001) and `lifelines` (shares, intervals and p-values within 0.000002), for everyone, the pairs and both ulcer groups. Shuffling the people 60 times gave the same result. With numpy it takes about 0.15 seconds.
+- 2026-12-25 committed as `17e2b8e`. Backed up the live database, ran the migration and deployed to rwd.cs4dev.io.

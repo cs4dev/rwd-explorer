@@ -68,8 +68,8 @@ _None._
 - **Lesson:** a page can fit the window while a table inside it is wider than its card. Measure the card too.
 
 ### T-007 — Matched comparison and painkiller pathways (2026-12-25)
-- **Stage:** built, not committed or deployed yet. SPEC v1.5, mockup 1.4. Full gate PASS on 2026-12-25.
+- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-25. SPEC v1.5, mockup 1.4. Full gate PASS on 2026-12-25.
 - **Delivered:** the drug comparison before and after propensity score matching, with the balance of the groups and a split by earlier ulcer, and a flow diagram of the order in which people started four painkillers. Ibuprofen and naproxen are now cohorts.
 - **Artifacts:** `docs/tasks/T-007/`
-- **Open:** the new German and Spanish texts have not been read by a native speaker. The live database needs the migration before the apps.
+- **Open:** the new German and Spanish texts have not been read by a native speaker.
 - **Lesson:** equal totals can hide opposite differences. Look at the parts before saying that a gap is gone.
