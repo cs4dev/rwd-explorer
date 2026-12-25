@@ -5,6 +5,8 @@
 
 Explore real-world data (RWD), the health data that comes from routine care. Browse patient cohorts, filter them by condition, query the database with SQL, and have Claude draft that SQL from a question.
 
+**[Try the live demo](https://rwd.cs4dev.io)**, on a computer or a phone. Choose **Sign in**: the read-only demo account is already filled in.
+
 It is a small version of how a health data analytics platform is put together, all running in Docker on your computer:
 
 - **OMOP/OHDSI data**, the standard model for observational health research
@@ -66,21 +68,46 @@ To start again, run `npm run setup` and then `docker compose up -d`.
 ## How it fits together
 
 ```mermaid
-flowchart LR
-  subgraph Browser
-    Shell["Shell :3000"] -- loads at run time --> Cohorts["Cohorts app :3001"]
-    Shell -- loads at run time --> Query["Query app :3002"]
+flowchart TB
+  subgraph browser["React micro-frontends, in the browser"]
+    shell["<b>Shell</b> :3000<br/>sign-in, navigation"]
+    cohorts["<b>Cohorts app</b> :3001<br/>counts and profiles"]
+    query["<b>Query app</b> :3002<br/>SQL and questions"]
+    shell -. "Module Federation" .-> cohorts & query
   end
-  Shell -- sign-in --> Envoy["Envoy gateway :54321"]
-  Cohorts -- generated client --> Envoy
-  Envoy --> Auth["Supabase Auth"]
-  Envoy --> Rest["PostgREST"]
-  Query -- SQL or a question --> API["API :3003"]
-  API -- WebSocket --> Kernel["Jupyter kernel gateway"]
-  API -- question --> Claude["Claude API"]
-  Auth --> Postgres[("PostgreSQL, OMOP tables")]
-  Rest --> Postgres
-  Kernel -- SQL --> Postgres
+
+  subgraph supabase["Supabase"]
+    envoy["<b>Envoy gateway</b> :54321"]
+    auth["<b>Auth</b><br/>who you are"]
+    rest["<b>PostgREST</b><br/>tables over HTTP"]
+    db[("<b>PostgreSQL</b><br/>OMOP common data model<br/>row-level security")]
+    envoy --> auth & rest
+    auth --> db
+    rest -- "read only" --> db
+  end
+
+  api["<b>API</b> :3003<br/>Node, checks the sign-in"]
+  claude(["<b>Claude API</b><br/>drafts SQL, never runs it"])
+  kernel["<b>Jupyter kernel</b><br/>Python, runs the SQL"]
+
+  shell -- "sign-in" --> envoy
+  cohorts -- "reads cohorts" --> envoy
+  query -- "SQL or a question" --> api
+  api -- "question" --> claude
+  api -- "SQL" --> kernel
+  kernel -- "read only" --> db
+  kernel ~~~ claude
+
+  classDef app fill:#234fc9,stroke:#234fc9,color:#fff
+  classDef service fill:#12244a,stroke:#48608a,color:#fff
+  classDef data fill:#0f766e,stroke:#0f766e,color:#fff
+  classDef outside fill:#9a5b00,stroke:#9a5b00,color:#fff
+  classDef group fill:none,stroke:#7e93b8
+  class shell,cohorts,query app
+  class envoy,auth,rest,api,kernel service
+  class db data
+  class claude outside
+  class browser,supabase group
 ```
 
 | Part | What it shows |
@@ -102,7 +129,7 @@ The query box takes any SQL, so nothing depends on inspecting it.
 - **Runs are limited.** A run ends after 30 seconds and returns at most 1,000 rows.
 - **The kernel is kept private.** Its gateway can run any code, so it listens on this machine only, needs a token, and only the API has it.
 
-This setup is for your own computer. The demo password is public, so do not put it on the internet as it is.
+This setup is for your own computer. The demo password is public, so do not put it on the internet as it is. The live demo adds a reverse proxy with HTTPS in front. It opens only the addresses the app needs, blocks changes to the shared account, and limits each visitor to 10 questions to Claude per hour.
 
 ## Work on it
 
