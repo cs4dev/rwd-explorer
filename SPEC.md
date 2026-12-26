@@ -1,4 +1,4 @@
-# SPEC — RWD Explorer (v1.5, FROZEN 2026-12-25)
+# SPEC — RWD Explorer (v1.6, FROZEN 2026-12-26)
 
 > The only source of truth for scope + behavior. Changes require a version bump
 > (v1 → v1.1 …) with the changed sections listed — never an edit-in-place during
@@ -13,6 +13,8 @@
 > **v1.4** (2026-12-25, task T-006): a comparison of GI bleeds after two drugs, worked out in Python. Changed: §2 items 3 and 11 and out of scope, §4 item 8, §5 `GET /compare`, §8 AC-20 and AC-21.
 >
 > **v1.5** (2026-12-25, task T-007): the comparison before and after matching, and painkiller pathways. Changed: §2 items 3, 11 and 12, §4 items 1, 8 and 9, §5 `GET /compare`, §8 AC-2, AC-22 and AC-23.
+>
+> **v1.6** (2026-12-26, task T-008): analyses have their own page and menu item. Changed: §2 items 3, 11 and 12, §8 AC-18, AC-21 and AC-24.
 
 ## §1 Purpose
 RWD Explorer is a small open-source web app for exploring a sample dataset in the OMOP common data model. A signed-in user browses cohorts, filters them by condition, runs read-only SQL through a Jupyter kernel, and can ask Claude to draft that SQL from a plain-English question. It is a learning capstone: a miniature of how a real-world-data analytics platform is put together.
@@ -21,7 +23,7 @@ RWD Explorer is a small open-source web app for exploring a sample dataset in th
 In scope:
 1. Supabase in Docker, loaded with the Eunomia GiBleed sample (OMOP CDM 5.3), with row-level security.
 2. Sign-in with a seeded, read-only demo account.
-3. Cohorts micro-frontend: cohort list, condition filter, cohort detail, comparison, pathways.
+3. Cohorts micro-frontend: cohort list, condition filter, cohort detail, and an Analyses page that leads to the comparison and the pathways.
 4. Query micro-frontend: SQL editor, execution in a Jupyter kernel, streamed results, stop.
 5. AI helper: question → SQL draft the user reviews before running.
 6. Shell that composes both micro-frontends with Module Federation.
@@ -29,8 +31,8 @@ In scope:
 8. Docker images, README, public repository.
 9. A banner that offers a reload when a newer version of the shell or an opened micro-frontend is released.
 10. A phone layout for every screen.
-11. One fixed comparison in the Cohorts app: first GI bleed within 90 days of starting celecoxib or diclofenac, calculated in the kernel and shown as a chart and a table, for everyone and for matched pairs.
-12. Painkiller pathways in the Cohorts app: the order in which people started celecoxib, diclofenac, ibuprofen and naproxen, as a flow diagram and a table.
+11. One fixed comparison, under Analyses: first GI bleed within 90 days of starting celecoxib or diclofenac, calculated in the kernel and shown as a chart and a table, for everyone and for matched pairs.
+12. Painkiller pathways, under Analyses: the order in which people started celecoxib, diclofenac, ibuprofen and naproxen, as a flow diagram and a table.
 
 Out of scope: saving or editing cohorts, charts of query results, analyses that a user writes or configures, query history, schema browser, export, cloud deployment, datasets other than the Eunomia sample, self-service sign-up, translating dataset content.
 
@@ -89,12 +91,13 @@ Mockup `docs/mockups/index.html` and this plan approved by the owner on 2026-12-
 - AC-15 Light, dark and system theme can be chosen and are remembered. [screen: cohorts, query]
 - AC-16 The interface is complete in English, German and Spanish; a missing translation fails the gate. [screen: sign-in, cohorts, query]
 - AC-17 When the shell or an opened micro-frontend has a newer version, a banner names it and offers Reload and Later. Reload brings the new version and keeps the sign-in, filter and SQL. Later hides it until the next release. [screen: cohorts-update, query-update]
-- AC-18 On a phone no page scrolls sideways, buttons and links can be tapped, fields do not make the page zoom, and the Menu button opens the dataset facts, account, language, theme and sign-out. [screen: sign-in, sign-in-error, cohorts, cohort-detail, query]
+- AC-18 On a phone no page scrolls sideways, buttons and links can be tapped, fields do not make the page zoom, and the Menu button opens the dataset facts, account, language, theme and sign-out. [screen: sign-in, sign-in-error, cohorts, analyses, cohort-detail, query]
 - AC-19 On a phone the answer to a tap is on screen: choosing a condition clears the search and folds the list to it, a draft and a result are scrolled into view, and a wide result scrolls inside its own box. [screen: cohorts-filtered, ask-draft, query-result]
 - AC-20 The comparison runs in the Jupyter kernel and shows 19.8% of 1,800 people on celecoxib and 15.0% of 830 on diclofenac, with intervals, the log-rank p-value, a caution, a chart that can be read day by day with mouse, finger or keyboard, the same numbers in a table, and the code that ran. [screen: compare, compare-running]
-- AC-21 When the kernel or the API is down, the comparison says so and offers a retry, and the cohort list still works. [screen: compare-offline]
+- AC-21 When the kernel or the API is down, the comparison says so and offers a retry, and the cohort list and the pathways still work. [screen: compare-offline]
 - AC-22 After matching, the comparison shows 15.0% and 15.1% of 824 pairs, that 5 of 50 characteristics differed clearly before and none after, and the result with and without an earlier peptic ulcer. The switch works with mouse, finger and keyboard. [screen: compare]
 - AC-23 Pathways shows that 30%, 51% and 19% of people started one, two and three of the four painkillers, a flow diagram whose bands can be read by pointing or tapping, and all 22 orders in a table. When the data cannot be loaded it says so and offers a retry. [screen: pathways]
+- AC-24 The menu shows Cohorts, Analyses and Query. Analyses lists the comparison and the pathways. Both show Analyses as the current place in the menu and link back to it. The cohort list no longer offers them. Their addresses are unchanged. [screen: analyses, cohorts, compare, pathways]
 
 `bash harness/validate.sh` exiting 0 is the final criterion.
 

@@ -112,7 +112,7 @@ git check-ignore -q .env && [ -z "$(git ls-files .env)" ] && ok "R10 .env is kep
 # R11 (eslint covers console)
 found '^[[:space:]]*print\(' services/kernel/*.py && bad "R11 print in the kernel module" || ok "R11 no print"
 # SPEC §8: every criterion has a test that names it. AC-14 is this gate's own boot plus the README.
-missing=$(for i in $(seq 1 23); do [ "$i" = 14 ] || grep -rqE "AC-$i([^0-9]|$)" tests apps/*/test packages/*/test services/api/test || echo "AC-$i"; done)
+missing=$(for i in $(seq 1 24); do [ "$i" = 14 ] || grep -rqE "AC-$i([^0-9]|$)" tests apps/*/test packages/*/test services/api/test || echo "AC-$i"; done)
 [ -z "$missing" ] && ok "every acceptance criterion has a test" || bad "no test names: $missing"
 bash harness/check-mockup.sh >"$logs/mockup" 2>&1 && ok "mockup and SPEC agree" || { bad "mockup"; tail -10 "$logs/mockup"; }
 wired C

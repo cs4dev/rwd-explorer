@@ -35,11 +35,11 @@ Open <http://localhost:3000> and choose **Sign in**. The demo account is already
 ## See it in five minutes
 
 1. **Filter the cohorts.** Pick a condition to see how many people in each cohort ever had it. Open a cohort for its profile and its people.
-2. **Compare two drugs.** On **Cohorts**, choose **Compare**. More people had a GI bleed after celecoxib than after diclofenac. Then choose **After matching**, which compares only people who were alike beforehand, and the gap goes away. Python in the Jupyter kernel works this out, and the page shows the code that ran.
-3. **Follow the painkillers.** Back on **Cohorts**, choose **Show** to see which painkiller people started with and what they started next.
+2. **Compare two drugs.** Go to **Analyses** and choose **Compare**. More people had a GI bleed after celecoxib than after diclofenac. Then choose **After matching**, which compares only people who were alike beforehand, and the gap goes away. Python in the Jupyter kernel works this out, and the page shows the code that ran.
+3. **Follow the painkillers.** Back on **Analyses**, choose **Show** to see which painkiller people started with and what they started next.
 4. **Run a query.** Go to **Query** and choose **Run SQL**. Rows appear as they are read, and Stop cancels the statement in the database itself.
 5. **Try to break it.** Run `delete from person`. PostgreSQL refuses, and its own message is shown.
-6. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts page names the command that brings it back.
+6. **Take a part away.** Run `docker compose stop cohorts` and reload. Query still works, and the Cohorts and Analyses pages name the command that brings them back.
 7. **Switch language and theme.** English, German or Spanish, light or dark.
 
 ![The comparison after matching: 15.0% and 15.1% of 824 pairs had a GI bleed](docs/images/compare.png)

@@ -3,6 +3,7 @@ import { defineMessages } from '@rwd/shared'
 export const messages = defineMessages({
   en: {
     cohorts: 'Cohorts',
+    analyses: 'Analyses',
     query: 'Query',
     signOut: 'Sign out',
     theme: 'Theme',
@@ -34,6 +35,7 @@ export const messages = defineMessages({
   },
   de: {
     cohorts: 'Kohorten',
+    analyses: 'Analysen',
     query: 'Abfrage',
     signOut: 'Abmelden',
     theme: 'Design',
@@ -65,6 +67,7 @@ export const messages = defineMessages({
   },
   es: {
     cohorts: 'Cohortes',
+    analyses: 'Análisis',
     query: 'Consulta',
     signOut: 'Cerrar sesión',
     theme: 'Tema',

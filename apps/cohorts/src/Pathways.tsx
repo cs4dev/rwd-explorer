@@ -11,12 +11,11 @@ const HEIGHT = 460, TOP = 26, BOTTOM = 18, GAP = 28, BAR = 10, TIP = 130
 const sum = (pathways: Pathway[]) => pathways.reduce((total, pathway) => total + pathway.people, 0)
 
 /** The order in which people started four painkillers. The database works it out (SPEC §4.9). */
-export function Pathways({ db, language, base, navigate, condition }: RemoteProps & { condition: number | undefined }) {
+export function Pathways({ db, language, base, navigate }: RemoteProps) {
   const t = translator(messages, language)
   const { data, failed, retry } = useLoad('pathways', signal => loadPathways(db, signal))
-  const list = condition === undefined ? '/' : `/?condition=${condition}`
   const head = <>
-    <Link href={addressOf(base, list)} go={() => navigate(list)}>{t('allCohorts')}</Link>
+    <Link href={addressOf(base, '/analyses')} go={() => navigate('/analyses')}>{t('allAnalyses')}</Link>
     <div><h1>{t('pathwaysTitle')}</h1><p className="muted">{t('pathwaysIntro')}</p></div>
   </>
   if (failed) return <>{head}<Note tone="bad" title={t('pathwaysFailed')}><p>{t('pathwaysFailedHint')}</p>

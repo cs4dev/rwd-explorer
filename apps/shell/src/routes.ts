@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { remotes, type RemoteName } from './remotes.ts'
 
-export type Route = { page: 'landing' } | { page: 'remote', name: RemoteName, base: string, path: string } | { page: 'not-found' }
+/** The menu, in order. The cohorts app has two places in it. */
+export const menu = [['cohorts', '/cohorts'], ['analyses', '/cohorts/analyses'], ['query', '/query']] as const
+export type Section = typeof menu[number][0]
+
+export type Route = { page: 'landing' } | { page: 'remote', name: RemoteName, section: Section, base: string, path: string } | { page: 'not-found' }
 
 /** "/cohorts/3?page=2" belongs to the cohorts app, which sees "/3?page=2". */
 export function match(address: string): Route {
@@ -9,7 +13,9 @@ export function match(address: string): Route {
   if (pathname === '/') return { page: 'landing' }
   const name = remotes.find(remote => pathname === `/${remote}` || pathname.startsWith(`/${remote}/`))
   if (!name) return { page: 'not-found' }
-  return { page: 'remote', name, base: `/${name}`, path: (pathname.slice(name.length + 1) || '/') + search }
+  const path = pathname.slice(name.length + 1) || '/'
+  const section = name === 'cohorts' && /^\/(analyses|compare|pathways)$/.test(path) ? 'analyses' : name
+  return { page: 'remote', name, section, base: `/${name}`, path: path + search }
 }
 
 const here = () => location.pathname + location.search

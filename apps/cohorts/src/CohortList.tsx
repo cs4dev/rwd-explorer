@@ -45,14 +45,6 @@ export function CohortList({ db, language, base, navigate, condition }: RemotePr
             </tr>
           })}</tbody>
         </table>
-        <section className="panel offer">
-          <div><h2>{t('compareTitle')}</h2><p className="muted">{t('compareOffer')}</p></div>
-          <button className="btn quiet" onClick={() => navigate(`/compare${query}`)}>{t('compare')}</button>
-        </section>
-        <section className="panel offer">
-          <div><h2>{t('pathwaysTitle')}</h2><p className="muted">{t('pathwaysOffer')}</p></div>
-          <button className="btn quiet" onClick={() => navigate(`/pathways${query}`)}>{t('show')}</button>
-        </section>
       </div>
     </div>
   </>

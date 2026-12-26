@@ -27,11 +27,12 @@ for (const width of [320, 390, 899]) {
   test(`AC-18: every page fits a ${width} px window, in German`, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 })
     await page.addInitScript(() => localStorage.setItem('rwd-lang', 'de'))
-    for (const [path, ready] of [['/cohorts?condition=260139', 'GI bleed'], ['/cohorts?condition=192671', 'GI bleed'], ['/cohorts/3', 'Häufigste Diagnosen'], ['/cohorts/compare', 'So wurde gerechnet'], ['/cohorts/pathways', 'Die übrigen 14 Reihenfolgen'], ['/query', 'SQL ausführen'], ['/nowhere', 'Zu den Kohorten']] as const) {
+    for (const [path, ready] of [['/cohorts?condition=260139', 'GI bleed'], ['/cohorts?condition=192671', 'GI bleed'], ['/cohorts/3', 'Häufigste Diagnosen'], ['/cohorts/analyses', 'Schmerzmittel im Verlauf'], ['/cohorts/compare', 'So wurde gerechnet'], ['/cohorts/pathways', 'Die übrigen 14 Reihenfolgen'], ['/query', 'SQL ausführen'], ['/nowhere', 'Zu den Kohorten']] as const) {
       await page.goto(path)
       await expect(page.getByText(ready).first()).toBeVisible()
       await fits(page)
       expect(await small(page)).toEqual([])
+      expect(await page.locator('nav a').evaluateAll(all => all.filter(one => one.scrollWidth > one.clientWidth).map(one => one.textContent))).toEqual([])
       expect(await page.locator('.field, .sql').evaluateAll(all => all.every(one => parseFloat(getComputedStyle(one).fontSize) >= 16))).toBe(true)
     }
   })

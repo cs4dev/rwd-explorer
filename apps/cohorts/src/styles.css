@@ -30,6 +30,7 @@
 /* Comparison of two drugs, and painkiller pathways. The four drug colors were checked for color-blind readers on both surfaces. */
 :root { --one: #234fc9; --two: #eb6834; --three: #00a08a; --four: #a3227a; }
 :root[data-theme="dark"] { --one: #6b93f5; --two: #d95926; --three: #0fb59a; --four: #c64fb0; }
+.offers { display: grid; gap: 16px; }
 .offer { display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
 .offer h2 { margin: 0 0 2px; }
 .offer .btn { flex: none; margin-left: auto; }

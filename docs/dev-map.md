@@ -5,7 +5,7 @@
 ## Layout
 ```
 apps/shell       :3000  sign-in, navigation, theme, language; loads the two apps below at run time
-apps/cohorts     :3001  cohort list, condition filter, cohort detail, comparison, pathways
+apps/cohorts     :3001  cohort list, condition filter, cohort detail, analyses (comparison, pathways)
 apps/query       :3002  SQL editor, streamed results, Ask Claude
 packages/shared         contract, base styles, translation helper, sign-in form, standalone host
 services/api     :3003  checks the Supabase token, runs SQL in the kernel, asks Claude
@@ -28,6 +28,7 @@ vite.shared.ts          the one build setup, including what may reach a browser
 - **Who may read:** `supabase/migrations/*_access.sql`. The query panel uses the role `query_reader`, which switches to `authenticated`, so both paths meet the same policies.
 - **Running SQL:** `services/api/src/kernel.ts` (kernel pool, stop, time limit) → `services/kernel/rwd_query.py` (one statement, batches of rows) → `apps/query/src/api.ts` (reads the stream).
 - **The comparison:** `services/kernel/rwd_compare.py` calculates, `GET /compare` in `server.ts` passes it on, `apps/cohorts/src/Compare.tsx` and `Chart.tsx` show it. The page prints the source of `propensity`, `match` and `kaplan_meier`, so keep those readable. The people are read in a fixed order, so the pairs never change between runs.
+- **The menu:** `menu` in `apps/shell/src/routes.ts`. Cohorts and Analyses are one app, so a new analysis page also needs its path in `match` there, and a card in `apps/cohorts/src/Analyses.tsx`. Opened by itself on :3001, the cohorts app has no menu; its analyses are at `/analyses`.
 - **Pathways:** the view `drug_pathway` in `supabase/migrations/*_pathways.sql` counts, `apps/cohorts/src/Pathways.tsx` draws. No kernel involved.
 - **Claude prompt and answer format:** `services/api/src/ask.ts`. It returns text. It has no way to run anything. `ASK_LIMIT_PER_HOUR` limits questions per visitor address, in `server.ts`. It relies on exactly one proxy in front.
 - **Styles:** tokens and common parts in `packages/shared/src/base.css`. Each app adds its own in `styles.css`, rendered as a `<style>` tag so it works in the shell and alone. The phone layout is the `@media (width < 900px)` block at the end of each style sheet. `apps/query/src/phone.ts` uses the same width.

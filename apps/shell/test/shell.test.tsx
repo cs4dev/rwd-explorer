@@ -9,8 +9,9 @@ afterEach(cleanup)
 
 it('gives each micro-frontend its own part of the address', () => {
   expect(match('/')).toEqual({ page: 'landing' })
-  expect(match('/cohorts')).toEqual({ page: 'remote', name: 'cohorts', base: '/cohorts', path: '/' })
-  expect(match('/cohorts/3?page=2')).toEqual({ page: 'remote', name: 'cohorts', base: '/cohorts', path: '/3?page=2' })
+  expect(match('/cohorts')).toEqual({ page: 'remote', name: 'cohorts', section: 'cohorts', base: '/cohorts', path: '/' })
+  expect(match('/cohorts/3?page=2')).toEqual({ page: 'remote', name: 'cohorts', section: 'cohorts', base: '/cohorts', path: '/3?page=2' })
+  expect(match('/cohorts/compare')).toEqual({ page: 'remote', name: 'cohorts', section: 'analyses', base: '/cohorts', path: '/compare' })
   expect(match('/cohortsx')).toEqual({ page: 'not-found' })
   expect(match('/nowhere')).toEqual({ page: 'not-found' })
 })

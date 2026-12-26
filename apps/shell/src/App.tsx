@@ -1,13 +1,13 @@
 import { addressOf, Brand, chooseTheme, formatNumber, LanguageSelect, Link, Note, sample, SignIn, themes, translator, usePreferences, useSession, type Db, type Language } from '@rwd/shared'
 import { useEffect, useState } from 'react'
 import { messages } from './messages.ts'
-import { remotes, type RemoteName } from './remotes.ts'
 import { RemoteView } from './RemoteView.tsx'
-import { match, useAddress } from './routes.ts'
+import { match, menu as places, useAddress, type Section } from './routes.ts'
 import { UpdateBanner } from './UpdateBanner.tsx'
 
-const icons: Record<RemoteName, string> = {
+const icons: Record<Section, string> = {
   cohorts: 'M10 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M1 17a6 6 0 0 1 12 0M13 3a3 3 0 0 1 0 6m1 2q5 1 5 6',
+  analyses: 'M2 2v15h16M6 13V9m5 4V5m5 8v-6',
   query: 'M2 4l6 6-6 6m8 0h9'
 }
 
@@ -22,7 +22,7 @@ export function App({ db }: { db: Db }) {
 
   useEffect(() => { if (landing) go('/cohorts', true) }, [landing, go])
 
-  const title = !session ? undefined : route.page === 'remote' ? t(route.name) : route.page === 'not-found' ? t('notFound') : undefined
+  const title = !session ? undefined : route.page === 'remote' ? t(route.section) : route.page === 'not-found' ? t('notFound') : undefined
   if (session === undefined || landing) return null
   if (!session) return <><title>RWD Explorer</title><Welcome db={db} language={language} /></>
 
@@ -32,8 +32,8 @@ export function App({ db }: { db: Db }) {
       <div className="rail">
         <Brand />
         <button className="menu" aria-expanded={menu} aria-controls="more" onClick={() => setMenu(!menu)}>{t('menu')}</button>
-        <nav aria-label={t('navigation')}>{remotes.map(name =>
-          <Link key={name} href={`/${name}`} go={() => { setMenu(false); go(`/${name}`) }} current={route.page === 'remote' && route.name === name}>
+        <nav aria-label={t('navigation')}>{places.map(([name, href]) =>
+          <Link key={name} href={href} go={() => { setMenu(false); go(href) }} current={route.page === 'remote' && route.section === name}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={icons[name]} /></svg>{t(name)}
           </Link>)}
         </nav>

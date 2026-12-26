@@ -5,13 +5,12 @@ import { loadComparison, useLoad } from './data.ts'
 import { messages } from './messages.ts'
 
 /** GI bleeds after two drugs, before and after matching the two groups. Python works it out in the kernel (SPEC §4.8). */
-export function Compare({ db, language, base, navigate, condition }: RemoteProps & { condition: number | undefined }) {
+export function Compare({ db, language, base, navigate }: RemoteProps) {
   const t = translator(messages, language)
   const { data, loading, failed, retry } = useLoad('compare', signal => loadComparison(db, signal))
   const [matched, setMatched] = useState(false)
-  const list = condition === undefined ? '/' : `/?condition=${condition}`
   const head = <>
-    <Link href={addressOf(base, list)} go={() => navigate(list)}>{t('allCohorts')}</Link>
+    <Link href={addressOf(base, '/analyses')} go={() => navigate('/analyses')}>{t('allAnalyses')}</Link>
     <div><h1>{t('compareTitle')}</h1><p className="muted">{t('compareIntro')}</p></div>
   </>
 

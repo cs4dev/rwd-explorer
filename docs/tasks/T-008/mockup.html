@@ -1,0 +1,1183 @@
+<!doctype html>
+<!-- v1 mockup. Conventions: harness/workflow/roles/ux-designer.md. Figures are sample data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-version" content="1.5">
+<meta name="mockup-files" content="All screens=mockup.html; Clinical researcher=mockup-clinical-researcher.html; Data analyst=mockup-data-analyst.html; Hiring reviewer=mockup-hiring-reviewer.html; Phone visitor=mockup-phone-visitor.html">
+<meta name="persona" content="clinical-researcher data-analyst hiring-reviewer phone-visitor">
+<title>Mockup — RWD Explorer</title>
+<script>
+// Theme: Light, Dark or System (default). Runs before paint so there is no flash.
+var theme = { os: matchMedia('(prefers-color-scheme: dark)'), choice: 'system' }
+try { theme.choice = localStorage.getItem('rwd-theme') || 'system' } catch (e) {}
+theme.apply = function () {
+  document.documentElement.dataset.theme = theme.choice === 'system' ? (theme.os.matches ? 'dark' : 'light') : theme.choice
+}
+theme.set = function (choice) {
+  theme.choice = choice
+  try { localStorage.setItem('rwd-theme', choice) } catch (e) {}
+  theme.apply()
+}
+theme.os.addEventListener('change', theme.apply)
+theme.apply()
+</script>
+<style>
+  :root {
+    --bg: #e6ebea; --surface: #fbfcfb; --sunk: #f0f4f3; --ink: #15262b; --muted: #54686d;
+    --line: #d0dad8; --accent: #0b6558; --accent-ink: #ffffff; --tint: #dcece8;
+    --warn-bg: #fbf0d4; --warn-ink: #654700; --bad-bg: #fbe6e1; --bad-ink: #8c2a17;
+    --frame-w: 1280px; --frame-h: 800px; --tap: 36px; --mk-accent: #0b6558;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+    :root[data-theme="dark"] { --bg: #0b1214; --surface: #121c1f; --sunk: #182528; --ink: #e2ecea; --muted: #94a9ab;
+      --line: #2a3a3e; --accent: #5cc4b0; --accent-ink: #06231e; --tint: #17372f;
+      --warn-bg: #362b0e; --warn-ink: #f0d080; --bad-bg: #3b1a14; --bad-ink: #ffb3a1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  .device { width: min(100%, var(--frame-w)); min-height: var(--frame-h); margin: 24px auto; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  [data-screen] { display: none; flex: 1; padding: 24px 28px 32px; }
+  [data-screen].on { display: flex; flex-direction: column; gap: 18px; }
+  [data-goto] { cursor: pointer; }
+  h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 1rem; margin: 0; }
+  p { margin: 0; max-width: 70ch; }
+  code, .mono { font-family: var(--mono); font-size: .875em; }
+  .muted { color: var(--muted); }
+  .bar { display: flex; align-items: center; gap: 28px; padding: 0 28px; height: 52px; border-bottom: 1px solid var(--line); }
+  .bar strong { margin-right: 8px; }
+  .bar button { all: unset; cursor: pointer; height: 52px; display: flex; align-items: center; color: var(--muted); border-bottom: 2px solid transparent; }
+  .bar .who { margin-left: auto; color: var(--muted); }
+  .device:has(.bare.on) .bar { display: none; }
+  .device:has(.in-cohorts.on) .t-cohorts, .device:has(.in-analyses.on) .t-analyses, .device:has(.in-query.on) .t-query { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+  .btn { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--accent); border-radius: 6px; font: inherit; font-weight: 600;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .btn.quiet { background: none; color: var(--accent); }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .push { margin-left: auto; }
+  label { font-weight: 600; font-size: .875rem; display: grid; gap: 6px; }
+  .field { min-height: var(--tap); padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+    color: inherit; font: inherit; font-weight: 400; text-align: left; width: 100%; }
+  .field.set { border-color: var(--accent); background: var(--tint); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .8125rem; font-weight: 600; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr[data-goto]:hover td { background: var(--sunk); }
+  .note { padding: 14px 16px; border-radius: 6px; display: grid; gap: 8px; justify-items: start; background: var(--sunk); }
+  .note.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .note.bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .note pre { margin: 0; font-family: var(--mono); font-size: .875rem; white-space: pre-wrap; }
+  .facts { display: flex; gap: 40px; } .facts b { display: block; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+  .two { display: grid; grid-template-columns: 5fr 7fr; gap: 36px; align-items: start; }
+  .meter { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; } .meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .sql { margin: 0; padding: 14px 16px; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; font: .875rem/1.6 var(--mono); min-height: 150px; white-space: pre; overflow-x: auto; }
+  .sql.draft { border: 1px dashed var(--accent); }
+  .center { width: 360px; margin: 72px auto; display: grid; gap: 18px; }
+  .menu { border: 1px solid var(--line); border-radius: 6px; width: 440px; overflow: hidden; }
+  .menu button { all: unset; cursor: pointer; display: flex; gap: 12px; padding: 9px 12px; width: 100%; box-sizing: border-box; }
+  .menu button:hover { background: var(--sunk); } .menu .mono { margin-left: auto; color: var(--muted); }
+  .states { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); font-size: .8125rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+  :root { --bg:#e5e9f1; --surface:#fff; --sunk:#f4f6fb; --ink:#172640; --muted:#52617a; --line:#d9dfeb; --accent:#234fc9; --tint:#e6edff; --mk-accent:#305ad2; --tap:40px }
+  :root[data-theme="dark"] {color-scheme:dark; --bg:#080f1e; --surface:#152138; --sunk:#101a2d; --ink:#edf3ff; --muted:#b0bfd9; --line:#344561; --accent:#a5c2ff; --accent-ink:#102047; --tint:#233b68}
+  .device {display:grid; grid-template-columns:218px 1fr; grid-template-rows:1fr; margin:0 auto; border:0; border-radius:0; background:var(--sunk)}
+  .bar,.identity {background:#12244a; color:white; padding:36px 18px; height:auto; flex-direction:column; align-items:stretch; gap:6px}
+  .brand {display:flex; align-items:center; gap:10px; font-size:18px; letter-spacing:-.5px; margin:0 0 46px 4px}
+  .brand:before {content:"";flex:none;width:28px;height:28px;background:radial-gradient(circle,#85e5db 3.5px,transparent 4px) 0 0/33.333% 33.333%;clip-path:polygon(0 33%,33% 33%,33% 0,100% 0,100% 67%,67% 67%,67% 100%,0 100%)}
+  .brand small {display:block;margin-top:2px;font-size:11.5px;font-weight:400;letter-spacing:0;line-height:1.3;color:#acbfdf;white-space:nowrap}
+  .identity .brand small {font-size:15px}
+  .bar button {color:#d0def7;height:44px;padding:0 14px;border:0;border-radius:7px;gap:12px}
+  .bar button:hover {background:#243963}
+  .device:has(.in-cohorts.on) .t-cohorts,.device:has(.in-analyses.on) .t-analyses,.device:has(.in-query.on) .t-query {background:#315bd1;color:white}
+  .bar .who {margin:auto 0 0;color:#d0def7;font-size:13px;padding:20px 4px 0;border-top:1px solid #48608a}
+  .lang {appearance:none;font:500 13px system-ui;padding:8px 30px 8px 12px;border-radius:8px;cursor:pointer;color:inherit;border:1px solid transparent;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237e93b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") right 10px center/12px no-repeat}
+  .bar .lang {color:#d0def7;background-color:#0b1936;margin-top:8px} .bar .lang option {color:#172640;background:#fff}
+  .device .bare {position:relative} .bare .lang {position:absolute;top:28px;right:32px;border-color:var(--line)} .bare .lang option {color:var(--ink);background:var(--surface)}
+  .theme {display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:2px;margin:8px 0 4px;padding:3px;border:0;border-radius:8px;background:#0b1936;min-width:0}
+  .theme legend {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .theme label {position:relative;display:block;cursor:pointer}
+  .theme input {position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .theme span {display:block;padding:5px 0;border-radius:6px;text-align:center;font-size:12.5px;font-weight:500;color:#acbfdf}
+  .theme label:hover span {color:#fff}
+  .theme input:checked+span {background:#2b4272;color:#fff}
+  .theme input:focus-visible+span {outline:2px solid #83e9da;outline-offset:1px}
+  .dataset {color:#acbfdf;margin:36px 10px;font-size:13px;line-height:1.9}
+  .dataset b {display:block;color:#fff;font-size:15px}
+  .device section {min-width:0;padding:38px 40px 64px;gap:20px}
+  h1 {font-size:32px;letter-spacing:-1.2px;margin-bottom:6px}
+  .device:has(.bare.on) {grid-template-columns:44% 1fr;background:var(--surface)}
+  .identity {display:none;padding:64px;position:relative;overflow:hidden}
+  .device:has(.bare.on) .identity {display:flex}
+  .identity .brand {margin:0;font-size:24px}
+  .identity p {margin-top:105px;color:#bacded;font-size:18px}
+  .identity b {display:block;font-size:46px;color:white;letter-spacing:-2px}
+  .identity svg {position:absolute;bottom:0;left:0;width:100%}
+  .center {margin:auto;width:380px;gap:22px}
+  .bare .states {margin:0 auto;width:380px}
+  .field {border-color:#788aa6;padding:10px 12px;font-size:15px}
+  .device :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+  .bar :focus-visible {outline-color:#83e9da}
+  .field::placeholder {color:var(--muted);opacity:1}
+  .browse tr:focus-visible {outline-offset:-4px}
+  table,.facts,.sql,.note,.picker,.in-query>.row:has(input) {background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--line);border:0}
+  table {border-collapse:separate;border-spacing:0;overflow:hidden}
+  th,td {padding:12px 16px}
+  tr:last-child td {border:0}
+  .browse.on {display:grid;grid-template-columns:314px minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;gap:24px}
+  .browse h1,.browse .states {grid-column:1/-1}
+  .picker {padding:18px;display:grid;gap:14px}
+  .picker button {background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;padding:10px;border-radius:6px}
+  .picker button:hover,.picker button.active {background:var(--tint);color:var(--accent)}
+  .picker small {display:block;color:var(--muted);font:12px/1.7 var(--mono)}
+  .browse td {padding:20px 16px;vertical-align:middle}
+  .browse td:first-child {color:var(--accent);font-size:17px}
+  .browse td:nth-child(2),.browse th:nth-child(2) {display:none}
+  .browse td small {display:block;font-size:13px;color:var(--muted);margin-top:4px}
+  .browse td.num {font-size:19px;font-weight:600}
+  .browse td:last-child {color:var(--accent)}
+  .facts {padding:18px 24px;gap:80px;color:var(--muted)}
+  .facts b {font-size:26px;color:var(--ink)}
+  .two h2 {margin-bottom:12px}
+  .sql {font:15px/1.7 var(--mono);padding:20px 24px;min-height:185px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .in-query>.row:has(input) {padding:16px 20px}
+  .in-query>.row:has(input) label {color:var(--accent)}
+  .in-query h1:after {content:var(--read-only,"Read only");display:inline-block;vertical-align:middle;font:600 13px system-ui;letter-spacing:0;background:var(--tint);color:var(--accent);padding:5px 10px;border-radius:20px;margin-left:16px}
+  /* Messages: status colour lives in the icon and a faint tint; text stays in ink. */
+  :root {--bad:#c4303c;--warn:#9a5b00}
+  :root[data-theme="dark"] {--bad:#ff8d8d;--warn:#f2c46d}
+  .note,.note.bad,.note.warn {--tone:var(--muted);display:grid;grid-template-columns:18px 1fr;gap:4px 12px;padding:12px 16px;border-radius:8px;color:var(--ink);
+    background:color-mix(in srgb,var(--tone) 7%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 28%,var(--surface))}
+  .note.bad {--tone:var(--bad)} .note.warn {--tone:var(--warn)}
+  .note>* {grid-column:2}
+  .note:before {content:"";width:18px;height:18px;margin-top:2px;background:var(--tone);
+    -webkit-mask:var(--glyph) center/contain no-repeat;mask:var(--glyph) center/contain no-repeat;
+    --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='7.2'/%3E%3Cpath d='M9 5.4v4.2M9 12.4v.1'/%3E%3C/svg%3E")}
+  .note p {color:var(--muted)} .note strong+pre {margin-top:4px}
+  .note .btn {margin-top:8px;color:var(--ink);border-color:var(--line);background:var(--surface)}
+  .note:not(.bad):not(.warn):not(:has(strong)) {display:block;background:none;box-shadow:none;padding:12px 0} .note:not(.bad):not(.warn):not(:has(strong)):before {display:none}
+  .in-query table {font:14px var(--mono)}
+  .in-query .row:not(:has(input)) {background:none;box-shadow:none}
+  .states {font-size:13px}
+  /* A new version was released while this page was open. A strip across the top of the content. */
+  .update {position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;margin:-38px -40px 8px;padding:12px 40px;background:var(--tint);border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,var(--surface))}
+  .update[hidden] {display:none}
+  .update svg {flex:none;color:var(--accent)}
+  .update div {margin-right:auto} .update strong {display:block}
+  .update p {color:var(--muted);font-size:14px}
+  .update .btn {flex:none;min-height:36px}
+  .browse .update {grid-column:1/-1}
+  .browse.on:has(.update) {grid-template-rows:auto auto 1fr auto}
+  /* Comparison of two drugs. Line colors checked for color-blind readers on both surfaces. */
+  :root {--one:#234fc9;--two:#eb6834;--three:#00a08a;--four:#a3227a} :root[data-theme="dark"] {--one:#6b93f5;--two:#d95926;--three:#0fb59a;--four:#c64fb0}
+  .card {display:flex;align-items:center;gap:20px;padding:16px 20px;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+  .card .btn {flex:none;margin-left:auto} .card p {margin-top:2px}
+  .key:before {content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle;background:var(--one)} .key.second:before {background:var(--two)} .key.three:before {background:var(--three)} .key.four:before {background:var(--four)}
+  .key {color:var(--ink);font-weight:600}
+  .pair {display:grid;grid-template-columns:repeat(3,1fr);gap:24px} .pair>div>span {display:block} .pair b {margin:2px 0}
+  .offers {display:grid;gap:16px}
+  .matching {display:flex;align-items:center;gap:20px} .matching p {flex:1}
+  .switch {display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0;padding:3px;border:0;border-radius:8px;background:var(--surface);box-shadow:0 0 0 1px #788aa6;min-width:0;flex:none}
+  .switch legend {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .switch label {position:relative;display:block;cursor:pointer} .switch input {position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .switch span {display:block;padding:8px 16px;border-radius:6px;text-align:center;color:var(--muted)}
+  .switch input:checked+span {background:var(--accent);color:var(--accent-ink,#fff)} .switch input:focus-visible+span {outline:2px solid var(--accent);outline-offset:2px}
+  .halves {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+  .half {padding:18px 20px;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--line)} .half table {box-shadow:none;margin-top:10px} .half h2 {margin-bottom:2px}
+  .half th,.half td {padding:9px 6px} .half th:first-child,.half td:first-child {padding-left:0} .half th:last-child,.half td:last-child {padding-right:0} .half small {display:block;font-size:13px;color:var(--muted)} .half .small {font-size:13px;margin-top:10px}
+  .half tr:last-child td {border-bottom:0}
+  .orders td {vertical-align:middle} .orders .key {font-weight:500;white-space:nowrap} .how .orders {margin-top:10px}
+  .flow {position:relative;margin-top:14px} .flow .tip span:last-child {margin-left:0} .flow svg {display:block;width:100%} .flow text {font-size:13px;fill:var(--muted)} .flow .name {fill:var(--ink);font-weight:600} .flow .band {opacity:.38} .flow svg.on .band:not(.lit) {opacity:.12} .flow .band.lit {opacity:.75}
+  .flow text.name,.flow text.count {paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+  .chart {margin:0;padding:18px 20px 12px;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+  .chart figcaption>* {display:block}
+  .plot {position:relative;margin-top:14px;touch-action:pan-y} .plot svg {display:block;width:100%;overflow:visible} .plot svg:focus:not(:focus-visible) {outline:0}
+  .plot text {font-size:12.5px;fill:var(--muted)} .plot .name {fill:var(--ink);font-weight:600;font-size:13px}
+  .plot .grid {stroke:var(--line)} .plot .line {fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .plot .hair {stroke:var(--muted)}
+  .tip {position:absolute;top:0;pointer-events:none;padding:8px 12px;border-radius:8px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 6px 18px rgb(0 0 0/.14);font-size:13px;white-space:nowrap} .tip[hidden] {display:none}
+  .tip div {display:flex;gap:14px} .tip div span:last-child {margin-left:auto;font-variant-numeric:tabular-nums}
+  .steps small {display:block;font-size:13px;color:var(--muted);margin-top:2px} .steps td.num {vertical-align:bottom}
+  .steps td.num small {margin-top:4px}
+  .how summary {cursor:pointer;color:var(--accent);font-weight:600} .how p,.how pre {margin-top:10px} .how .sql {min-height:0;font-size:14px;overflow-x:auto;white-space:pre}
+  .account {display:contents} .more {display:none !important}
+  /* Phone. In the app this is a media query on the window width; here it follows the persona's device. */
+  body[data-device="phone"] {
+    --frame-w:390px; --frame-h:780px; --tap:44px; overflow-wrap:break-word;
+    .device,.device:has(.bare.on) {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+    .device section {padding:20px 16px 40px;gap:16px}
+    h1 {font-size:28px}
+    .field,.sql {font-size:16px} /* smaller text makes an iPhone zoom in on focus */
+    .btn,.link,.lang {min-height:44px} .link {display:inline-flex;align-items:center} .states .link {min-height:0}
+
+    .identity {padding:18px 16px 20px}
+    .identity .brand {font-size:18px} .identity .brand small {font-size:12px}
+    .identity p {margin:16px 0 0;font-size:14px} .identity b {font-size:28px;letter-spacing:-1px} .identity svg {display:none}
+    .center,.bare .states {width:100%;margin:0} .center h1 {padding-right:130px}
+    .bare .lang {top:18px;right:16px}
+
+    .bar {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;padding:10px 16px} .device:has(.bare.on) .bar {display:none}
+    .bar .brand {margin:0;grid-column:span 4}
+    .bar .more {display:flex !important;grid-column:span 2;justify-self:end;border:1px solid #48608a}
+    .bar :is(.t-cohorts,.t-analyses,.t-query) {grid-column:span 2;justify-content:center;margin-top:6px;padding:0 4px;gap:6px}
+    .account {display:none;grid-column:1/-1;gap:8px;padding:12px 0 6px;margin-top:6px;border-top:1px solid #48608a}
+    .menu-open .account {display:grid}
+    .account .dataset {margin:0;line-height:1.6} .account .who {margin:0;padding:0;border:0} .account .lang,.account .theme {margin:0}
+    .theme span {padding:12px 0}
+
+    .browse.on {display:flex} .browse>* {width:100%}
+    .picker {padding:14px} .picker .choices {max-height:210px;overflow-y:auto}
+    /* Once a condition is chosen the list folds to that one, so the counts are in view. Typing opens it again. */
+    .picker:has(.active):has(input:placeholder-shown) .choices button:not(.active) {display:none}
+    th,td {padding:12px} .browse td {padding:14px 12px} .browse td.num {font-size:16px}
+    .facts {gap:16px;padding:14px 16px;justify-content:space-between}
+    .two {grid-template-columns:minmax(0,1fr);gap:24px} .two th,.two td {padding:11px 8px} .two td:nth-child(4) {white-space:nowrap}
+
+    .card {flex-wrap:wrap;padding:14px;gap:12px} .card .btn {width:100%}
+    .matching {flex-direction:column;align-items:stretch;gap:10px} .switch span {padding:10px 4px} .halves {grid-template-columns:minmax(0,1fr);gap:16px} .orders th,.orders td {padding:11px 6px} .orders .key:before {margin-right:6px} .half {padding:14px} .half th,.half td {padding:9px 4px} .half :is(th,td):first-child {overflow-wrap:anywhere;hyphens:auto} .half th {font-size:12px}
+    .pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .pair>div:last-child {grid-column:1/-1}
+    .chart {padding:14px 14px 10px} .steps th,.steps td {padding:11px 7px} .steps :is(th,td):nth-child(2) {display:none} .how summary {padding:10px 0} .how .sql {font-size:13px}
+    .in-query>.row:has(input) {flex-direction:column;align-items:stretch !important;padding:14px}
+    .sql {padding:14px;min-height:150px}
+    .keys {display:none}
+    .in-query table {display:block;overflow-x:auto;white-space:nowrap} .in-query tbody {display:table;min-width:100%}
+    .in-query .note pre {white-space:pre;overflow-x:auto;max-width:100%} .note>* {min-width:0}
+
+    .update {flex-wrap:wrap;gap:10px;margin:-20px -16px 0;padding:12px 16px;width:auto;align-self:stretch}
+    .update svg {display:none} .update div {flex:1 0 100%} .update .btn {flex:1;min-height:44px}
+  }
+</style>
+</head>
+<body data-device="desktop">
+<div class="device">
+
+  <aside class="identity"><strong class="brand"><span>RWD Explorer<small>Real-world data, answered</small></span></strong><p>Synthetic OMOP dataset<b>2,694 people</b>80 recorded conditions</p>
+    <svg viewBox="0 0 560 320" aria-hidden="true"><defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="7" fill="white"/></pattern><mask id="wave"><rect width="100%" height="100%" fill="url(#dots)"/></mask></defs><g mask="url(#wave)"><path fill="#426ae2" d="M0 40Q240 330 560 0V320H0Z"/><path fill="#81ded7" d="M0 250Q200 20 560 280V320H0Z"/></g></svg>
+  </aside>
+  <nav class="bar">
+    <strong class="brand"><span>RWD Explorer<small>Real-world data, answered</small></span></strong>
+    <button class="more" aria-expanded="false" aria-controls="more" data-interactive>Menu</button>
+    <button class="t-cohorts" data-goto="cohorts"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="6" r="3"/><path d="M1 17a6 6 0 0 1 12 0M13 3a3 3 0 0 1 0 6m1 2q5 1 5 6"/></svg>Cohorts</button>
+    <button class="t-analyses" data-goto="analyses" data-changed="1.5"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2v15h16M6 13V9m5 4V5m5 8v-6"/></svg>Analyses</button>
+    <button class="t-query" data-goto="query"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 4l6 6-6 6m8 0h9"/></svg>Query</button>
+    <div class="account" id="more">
+    <div class="dataset"><b>Synthetic OMOP</b>2,694 people<br>80 recorded conditions</div>
+    <span class="who">demo@rwd-explorer.local</span>
+    <select class="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option></select>
+    <fieldset class="theme"><legend>Theme</legend>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      <label><input type="radio" name="theme" value="system"><span>System</span></label>
+    </fieldset>
+    <button data-goto="sign-in">Sign out</button>
+    </div>
+  </nav>
+
+  <section class="bare" data-screen="sign-in" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Sign in" data-desc="Sign in to read the sample dataset. The demo account is already filled in.">
+    <select class="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option></select>
+    <div class="center">
+      <div><h1>Sign in</h1><p class="muted">Use the read-only demo account.</p></div>
+      <label>Email<input class="field" value="demo@rwd-explorer.local"></label>
+      <label>Password<input class="field" type="password" value="demo-password"></label>
+      <button class="btn" data-goto="cohorts">Sign in</button>
+      <p class="muted">Demo password <code>demo-password</code></p>
+    </div>
+    <div class="states">Review only, other states: <button class="link" data-goto="sign-in-error">wrong password</button></div>
+  </section>
+
+  <section class="bare" data-screen="sign-in-error" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Sign in failed" data-desc="The email or password was wrong. What was typed stays in place.">
+    <select class="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="es" lang="es">Español</option></select>
+    <div class="center">
+      <h1>Sign in</h1>
+      <div class="note bad" role="alert">Email or password is incorrect.</div>
+      <label>Email<input class="field" value="demo@rwd-explorer.local"></label>
+      <label>Password<input class="field" type="password" value="wrong"></label>
+      <p class="muted">Demo password <code>demo-password</code></p>
+      <button class="btn" data-goto="cohorts">Sign in</button>
+    </div>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohorts" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Cohorts" data-desc="See every cohort and its size. Pick a condition to narrow the counts.">
+    <h1>Cohorts</h1>
+    <aside class="picker"><label>Condition<input class="field" placeholder="Name or concept ID" type="search"></label>
+      <div class="choices"><button data-goto="cohorts-filtered">Acute bronchitis<small>260139</small></button></div>
+      <span class="muted">Sample of 80 conditions</span></aside>
+    <table>
+      <tr><th>Cohort</th><th>Who is in it</th><th class="num">People</th></tr>
+      <tr data-goto="cohort-detail"><td><strong>GI bleed</strong></td><td class="muted">First gastrointestinal hemorrhage</td><td class="num">479</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Celecoxib</strong></td><td class="muted">First exposure to celecoxib</td><td class="num">1,844</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td></tr>
+    </table>
+    <div class="states">Review only, other states: <button class="link" data-goto="cohorts-empty">no such condition</button><button class="link" data-goto="cohorts-error">data service down</button><button class="link" data-goto="panel-unavailable">Cohorts app not running</button><button class="link" data-goto="cohorts-update">new version released</button></div>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohorts-filtered" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Cohorts, filtered by condition" data-desc="Each cohort now shows how many of its people ever had the chosen condition.">
+    <h1>Cohorts</h1>
+    <aside class="picker"><label>Condition<input class="field" placeholder="Name or concept ID" type="search"></label>
+      <div class="choices"></div><button class="btn quiet" data-goto="cohorts">Clear condition</button></aside>
+    <table>
+      <tr><th>Cohort</th><th>Who is in it</th><th class="num">People</th><th class="num">Ever had acute bronchitis</th></tr>
+      <tr data-goto="cohort-detail"><td><strong>GI bleed</strong></td><td class="muted">First gastrointestinal hemorrhage</td><td class="num">479</td><td class="num">452 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Celecoxib</strong></td><td class="muted">First exposure to celecoxib</td><td class="num">1,844</td><td class="num">1,741 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td><td class="num">802 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td><td class="num">2,543 (94%)</td></tr>
+    </table>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohorts-update" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="New version while on Cohorts" data-desc="A new version was released while the page was open. Reload now, or carry on and do it later.">
+    <div class="update" role="status"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
+      <div><strong>A new version of Cohorts is available.</strong><p>Reloading keeps your filter and SQL, but clears query results.</p></div>
+      <button class="btn quiet" data-later data-interactive>Later</button><button class="btn" data-goto="cohorts-filtered">Reload</button></div>
+    <h1>Cohorts</h1>
+    <aside class="picker"><label>Condition<input class="field" placeholder="Name or concept ID" type="search"></label>
+      <div class="choices"></div><button class="btn quiet" data-goto="cohorts">Clear condition</button></aside>
+    <table>
+      <tr><th>Cohort</th><th>Who is in it</th><th class="num">People</th><th class="num">People with acute bronchitis</th></tr>
+      <tr data-goto="cohort-detail"><td><strong>GI bleed</strong></td><td class="muted">First gastrointestinal hemorrhage</td><td class="num">479</td><td class="num">452 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Celecoxib</strong></td><td class="muted">First exposure to celecoxib</td><td class="num">1,844</td><td class="num">1,741 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>Diclofenac</strong></td><td class="muted">First exposure to diclofenac</td><td class="num">850</td><td class="num">802 (94%)</td></tr>
+      <tr data-goto="cohort-detail"><td><strong>NSAIDs</strong></td><td class="muted">First exposure to celecoxib or diclofenac</td><td class="num">2,694</td><td class="num">2,543 (94%)</td></tr>
+    </table>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohort-detail" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Cohort detail" data-desc="Check who is in the cohort: age, sex, common conditions, and the people themselves.">
+    <button class="link" data-goto="cohorts">All cohorts</button>
+    <div><h1>GI bleed</h1><p class="muted">First gastrointestinal hemorrhage. Cohort ID <span class="mono">3</span></p></div>
+    <div class="facts"><div><b>479</b>people</div><div><b>51%</b>female</div><div><b>41</b>median age at entry</div></div>
+    <div class="two">
+      <div><h2>Most common conditions</h2>
+        <table>
+          <tr><th>Condition</th><th class="num">People</th></tr>
+          <tr><td>Osteoarthritis<div class="meter"><i style="width:100%"></i></div></td><td class="num">479</td></tr>
+          <tr><td>Viral sinusitis<div class="meter"><i style="width:99%"></i></div></td><td class="num">477</td></tr>
+          <tr><td>Acute viral pharyngitis<div class="meter"><i style="width:97%"></i></div></td><td class="num">463</td></tr>
+          <tr><td>Acute bronchitis<div class="meter"><i style="width:94%"></i></div></td><td class="num">452</td></tr>
+        </table></div>
+      <div><h2>People</h2>
+        <table>
+          <tr><th>Person ID</th><th>Sex</th><th class="num">Birth year</th><th>Entered cohort</th></tr>
+          <tr><td class="mono">6</td><td>Female</td><td class="num">1963</td><td>2005-03-14</td></tr>
+          <tr><td class="mono">32</td><td>Male</td><td class="num">1971</td><td>2011-08-02</td></tr>
+          <tr><td class="mono">61</td><td>Female</td><td class="num">1958</td><td>1999-11-27</td></tr>
+          <tr><td class="mono">80</td><td>Female</td><td class="num">1976</td><td>2016-01-09</td></tr>
+        </table>
+        <div class="row" style="margin-top:10px"><span class="muted">People 1 to 25</span><button class="btn quiet push" disabled>Previous</button><button class="btn quiet">Next</button></div></div>
+    </div>
+  </section>
+
+  <section class="in-analyses" data-screen="analyses" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Analyses" data-desc="Pick a finished analysis of the cohorts and open it.">
+    <h1>Analyses</h1>
+    <div class="offers" data-changed="1.5"><div class="card"><div><h2>GI bleeds after celecoxib or diclofenac</h2><p class="muted">How many people had one in the 90 days after their first dose, before and after matching the two groups.</p></div>
+      <button class="btn quiet" data-goto="compare">Compare</button></div>
+    <div class="card"><div><h2>Painkiller pathways</h2><p class="muted">Which painkiller people started with, and what they started next.</p></div>
+      <button class="btn quiet" data-goto="pathways">Show</button></div></div>
+  </section>
+
+  <section class="in-analyses" data-screen="compare" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Compare two drugs" data-desc="Switch between everyone and the matched pairs. The gap goes away, and the page shows why.">
+    <button class="link" data-goto="analyses" data-changed="1.5">All analyses</button>
+    <div><h1>GI bleeds after celecoxib or diclofenac</h1><p class="muted">Share of people with their first GI bleed in the 90 days after their first dose.</p></div>
+    <div class="matching"><fieldset class="switch"><legend>Matching</legend>
+      <label><input type="radio" name="matching" value="before" checked><span>Before matching</span></label>
+      <label><input type="radio" name="matching" value="after"><span>After matching</span></label></fieldset>
+      <p class="muted" data-out="who"></p></div>
+    <div class="facts pair">
+      <div><span class="key">Celecoxib</span><b>19.8%</b><span>18.0% to 21.7%</span><span>1,800 people</span></div>
+      <div><span class="key second">Diclofenac</span><b>15.0%</b><span>12.7% to 17.6%</span><span>830 people</span></div>
+      <div><span>Log-rank test</span><b>p = 0.004</b><span>The gap is unlikely to be chance.</span></div>
+    </div>
+    <div class="note warn"><strong>This shows the method, not a finding.</strong><p data-out="caution"></p></div>
+    <figure class="chart"><figcaption><strong>People who had a GI bleed</strong><span class="muted">By days since the first dose. The shaded bands are 95% confidence intervals.</span></figcaption>
+      <div class="plot" data-interactive></div></figure>
+    <div class="scroller"><table class="steps">
+      <tr><th>Days since the first dose</th><th class="num">0</th><th class="num">30</th><th class="num">60</th><th class="num">90</th></tr>
+      <tr><td><span class="key">Celecoxib</span><small>Had a GI bleed</small><small>Still followed</small></td><td class="num">0%<small>1,800</small></td><td class="num">6.3%<small>1,688</small></td><td class="num">12.5%<small>1,573</small></td><td class="num">19.8%<small>1,438</small></td></tr>
+      <tr><td><span class="key second">Diclofenac</span><small>Had a GI bleed</small><small>Still followed</small></td><td class="num">0%<small>830</small></td><td class="num">5.5%<small>783</small></td><td class="num">10.3%<small>743</small></td><td class="num">15.0%<small>703</small></td></tr>
+    </table></div>
+    <div class="halves">
+      <div class="half"><h2>How alike the groups are</h2><p class="muted" data-out="alike"></p><table class="alike"></table></div>
+      <div class="half"><h2>With and without an earlier ulcer</h2><p class="muted">Without an earlier ulcer, celecoxib has fewer bleeds. With one, it has more. The totals above average this out.</p><table class="split"></table>
+        <p class="muted small">This split was chosen after seeing the data. It raises a question and does not answer it.</p></div>
+    </div>
+    <details class="how"><summary data-interactive>How this was calculated</summary>
+      <p>Kaplan-Meier method. People count until their first GI bleed, the end of their records, or day 90. 64 people are left out because their records end before their first dose.</p>
+      <p>Matching gives each person a score: how likely someone like them was to get celecoxib, from age, sex, year and 47 earlier conditions. Each person on diclofenac is paired with the closest unused person on celecoxib. Pairs that are too far apart are left out. Two groups differ clearly when their standardized difference is over 0.1.</p>
+      <p>Python does this in a Jupyter kernel, with the same read-only access as your own queries. It took 0.3 s.</p>
+<pre class="sql">for person in sorted(diclofenac, key=score, reverse=True):
+    twin = min(unused, key=lambda other: abs(score(other) - score(person)))
+    if abs(score(twin) - score(person)) &lt;= furthest:
+        unused.remove(twin)
+        pairs.append((twin, person))</pre></details>
+    <div class="states">Review only, other states: <button class="link" data-goto="compare-running">calculating</button><button class="link" data-goto="compare-offline">calculation service down</button></div>
+  </section>
+
+  <section class="in-analyses" data-screen="pathways" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Painkiller pathways" data-desc="Which painkiller people started with, and what they started next. Point at or tap a band to read it.">
+    <button class="link" data-goto="analyses" data-changed="1.5">All analyses</button>
+    <div><h1>Painkiller pathways</h1><p class="muted">The order in which people first started celecoxib, diclofenac, ibuprofen or naproxen.</p></div>
+    <div class="facts pair"><div><span>Started one drug</span><b>30%</b><span>798 people</span></div><div><span>Started two</span><b>51%</b><span>1,382 people</span></div><div><span>Started three</span><b>19%</b><span>514 people</span></div></div>
+    <figure class="chart"><figcaption><strong>What people started next</strong><span class="muted">Taller means more people. Where a bar has no band leaving it, those people started no other of the four drugs.</span></figcaption>
+      <div class="flow" data-interactive></div></figure>
+    <div class="note warn"><strong>This shows order, not reasons.</strong><p>The people are made up. A later drug may replace the earlier one or be added to it, and years can lie between them.</p></div>
+    <div class="scroller"><table class="orders"><tr><th>Order started</th><th class="num">People</th><th class="num">Share</th></tr><tr><td><span class="key one">Celecoxib</span></td><td class="num">552</td><td class="num">20.5%</td></tr><tr><td><span class="key three">Ibuprofen</span><br><span class="key one">Celecoxib</span></td><td class="num">370</td><td class="num">13.7%</td></tr><tr><td><span class="key one">Celecoxib</span><br><span class="key three">Ibuprofen</span></td><td class="num">257</td><td class="num">9.5%</td></tr><tr><td><span class="key second">Diclofenac</span></td><td class="num">246</td><td class="num">9.1%</td></tr><tr><td><span class="key one">Celecoxib</span><br><span class="key four">Naproxen</span></td><td class="num">217</td><td class="num">8.1%</td></tr><tr><td><span class="key three">Ibuprofen</span><br><span class="key second">Diclofenac</span></td><td class="num">189</td><td class="num">7.0%</td></tr><tr><td><span class="key second">Diclofenac</span><br><span class="key three">Ibuprofen</span></td><td class="num">121</td><td class="num">4.5%</td></tr><tr><td><span class="key three">Ibuprofen</span><br><span class="key four">Naproxen</span><br><span class="key one">Celecoxib</span></td><td class="num">102</td><td class="num">3.8%</td></tr></table></div>
+    <details class="how"><summary data-interactive>The other 14 orders</summary><table class="orders"><tr><th>Order started</th><th class="num">People</th><th class="num">Share</th></tr><tr><td><span class="key four">Naproxen</span><br><span class="key one">Celecoxib</span></td><td class="num">96</td><td class="num">3.6%</td></tr><tr><td><span class="key second">Diclofenac</span><br><span class="key four">Naproxen</span></td><td class="num">95</td><td class="num">3.5%</td></tr><tr><td><span class="key three">Ibuprofen</span><br><span class="key one">Celecoxib</span><br><span class="key four">Naproxen</span></td><td class="num">86</td><td class="num">3.2%</td></tr><tr><td><span class="key one">Celecoxib</span><br><span class="key three">Ibuprofen</span><br><span class="key four">Naproxen</span></td><td class="num">79</td><td class="num">2.9%</td></tr><tr><td><span class="key one">Celecoxib</span><br><span class="key four">Naproxen</span><br><span class="key three">Ibuprofen</span></td><td class="num">50</td><td class="num">1.9%</td></tr><tr><td><span class="key three">Ibuprofen</span><br><span class="key second">Diclofenac</span><br><span class="key four">Naproxen</span></td><td class="num">47</td><td class="num">1.7%</td></tr><tr><td><span class="key three">Ibuprofen</span><br><span class="key four">Naproxen</span><br><span class="key second">Diclofenac</span></td><td class="num">42</td><td class="num">1.6%</td></tr><tr><td><span class="key four">Naproxen</span><br><span class="key second">Diclofenac</span></td><td class="num">37</td><td class="num">1.4%</td></tr><tr><td><span class="key second">Diclofenac</span><br><span class="key four">Naproxen</span><br><span class="key three">Ibuprofen</span></td><td class="num">30</td><td class="num">1.1%</td></tr><tr><td><span class="key second">Diclofenac</span><br><span class="key three">Ibuprofen</span><br><span class="key four">Naproxen</span></td><td class="num">25</td><td class="num">0.9%</td></tr><tr><td><span class="key four">Naproxen</span><br><span class="key one">Celecoxib</span><br><span class="key three">Ibuprofen</span></td><td class="num">20</td><td class="num">0.7%</td></tr><tr><td><span class="key four">Naproxen</span><br><span class="key three">Ibuprofen</span><br><span class="key one">Celecoxib</span></td><td class="num">15</td><td class="num">0.6%</td></tr><tr><td><span class="key four">Naproxen</span><br><span class="key second">Diclofenac</span><br><span class="key three">Ibuprofen</span></td><td class="num">12</td><td class="num">0.4%</td></tr><tr><td><span class="key four">Naproxen</span><br><span class="key three">Ibuprofen</span><br><span class="key second">Diclofenac</span></td><td class="num">6</td><td class="num">0.2%</td></tr></table></details>
+  </section>
+
+  <section class="in-analyses" data-screen="compare-running" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Comparison running" data-desc="The calculation takes about a second. Says so, instead of showing an empty chart.">
+    <button class="link" data-goto="analyses" data-changed="1.5">All analyses</button>
+    <div><h1>GI bleeds after celecoxib or diclofenac</h1><p class="muted">Share of people with their first GI bleed in the 90 days after their first dose.</p></div>
+    <p class="muted" role="status">Calculating…</p>
+    <button class="link" data-goto="compare">Review only: finish</button>
+  </section>
+
+  <section class="in-analyses" data-screen="compare-offline" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Comparison not available" data-desc="The service that calculates is down. Says so, and the other analysis still works.">
+    <button class="link" data-goto="analyses" data-changed="1.5">All analyses</button>
+    <div><h1>GI bleeds after celecoxib or diclofenac</h1><p class="muted">Share of people with their first GI bleed in the 90 days after their first dose.</p></div>
+    <div class="note bad" role="alert"><strong>The comparison could not be calculated.</strong><p>The service that calculates it is not running. Start it with <code>docker compose up -d kernel</code>, then try again.</p><button class="btn quiet" data-goto="compare-running">Try again</button></div>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohorts-empty" data-personas="clinical-researcher phone-visitor" data-title="No such condition" data-desc="The search matches no condition recorded in this dataset. Clearly not a failure.">
+    <h1>Cohorts</h1>
+    <div class="row"><label style="flex:0 1 440px">Condition<input class="field" value="migraine"></label>
+      <button class="btn quiet" style="align-self:end" data-goto="cohorts">Clear</button></div>
+    <div class="note"><strong>No recorded condition matches “migraine”.</strong><p>Try another name, such as bronchitis.</p></div>
+  </section>
+
+  <section class="in-cohorts" data-screen="cohorts-error" data-personas="clinical-researcher phone-visitor" data-title="Cohorts could not load" data-desc="The data service did not answer. Says so, and offers a retry.">
+    <h1>Cohorts</h1>
+    <div class="note bad" role="alert"><strong>Cohorts could not be loaded.</strong><p>The data service did not respond. Your filter is kept.</p><button class="btn quiet" data-goto="cohorts">Try again</button></div>
+  </section>
+
+  <section class="in-query" data-screen="query" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Query" data-desc="Ask a question in plain English, or write SQL directly.">
+    <h1>Query</h1>
+    <div class="row" style="align-items:end"><label style="flex:1">Ask Claude<input class="field" value="How many people had acute bronchitis, by sex?"></label>
+      <button class="btn quiet" data-goto="ask-draft">Draft SQL</button></div>
+    <label>SQL</label>
+<pre class="sql" contenteditable data-interactive>select c.concept_name, count(distinct co.person_id) as people
+from condition_occurrence co
+join concept c on c.concept_id = co.condition_concept_id
+group by c.concept_name
+order by people desc</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span class="muted keys">⌘ / Ctrl + Enter</span></div>
+    <div class="note"><p>Results appear here.</p></div>
+    <div class="states">Review only, other states: <button class="link" data-goto="query-error">SQL mistake</button><button class="link" data-goto="query-blocked">tries to change data</button><button class="link" data-goto="query-offline">query service down</button><button class="link" data-goto="ask-unavailable">no Claude API key</button><button class="link" data-goto="query-update">new version released</button></div>
+  </section>
+
+  <section class="in-query" data-screen="ask-draft" data-personas="clinical-researcher hiring-reviewer phone-visitor" data-title="Review the drafted SQL" data-desc="Read what the draft does before running it. Nothing has run yet.">
+    <h1>Query</h1>
+    <div class="row" style="align-items:end"><label style="flex:1">Ask Claude<input class="field" value="How many people had acute bronchitis, by sex?"></label>
+      <button class="btn quiet" data-goto="ask-draft">Draft again</button></div>
+    <div class="note warn"><strong>Drafted by Claude. Not run yet.</strong><p>Counts each person once if they were ever recorded with acute bronchitis (concept 260139), split by recorded sex. Check it, edit it if needed, then run it.</p></div>
+<pre class="sql draft" contenteditable data-interactive>select g.concept_name as sex, count(distinct co.person_id) as people
+from condition_occurrence co
+join person p on p.person_id = co.person_id
+join concept g on g.concept_id = p.gender_concept_id
+where co.condition_concept_id = 260139
+group by g.concept_name</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run this SQL</button><button class="btn quiet" data-goto="query">Discard draft</button></div>
+  </section>
+
+  <section class="in-query" data-screen="ask-unavailable" data-personas="clinical-researcher hiring-reviewer" data-title="AI helper not set up" data-desc="No API key is configured. Says what is needed, and SQL still works.">
+    <h1>Query</h1>
+    <div class="row" style="align-items:end"><label style="flex:1">Ask Claude<input class="field" disabled placeholder="Needs a Claude API key"></label><button class="btn quiet" disabled>Draft SQL</button></div>
+    <div class="note"><strong>Drafting SQL from a question is not set up.</strong><p>Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart the API. You can still write and run SQL below.</p></div>
+<pre class="sql" contenteditable data-interactive>select count(*) from person</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button></div>
+  </section>
+
+  <section class="in-query" data-screen="query-running" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Query running" data-desc="Results arrive as they are read. Stop at any time.">
+    <h1>Query</h1>
+<pre class="sql">select c.concept_name, count(distinct co.person_id) as people
+from condition_occurrence co
+join concept c on c.concept_id = co.condition_concept_id
+group by c.concept_name
+order by people desc</pre>
+    <div class="row"><button class="btn quiet" data-goto="query">Stop</button><span role="status">Running, 1.2 s. 20 rows so far.</span><button class="link push" data-goto="query-result">Review only: finish</button></div>
+    <table>
+      <tr><th>concept_name</th><th class="num">people</th></tr>
+      <tr><td>Osteoarthritis</td><td class="num">2694</td></tr>
+      <tr><td>Viral sinusitis</td><td class="num">2686</td></tr>
+      <tr><td>Acute viral pharyngitis</td><td class="num">2606</td></tr>
+    </table>
+  </section>
+
+  <section class="in-query" data-screen="query-result" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="Query result" data-desc="Read the table. Row count, time and any cut-off are stated.">
+    <h1>Query</h1>
+<pre class="sql" contenteditable data-interactive>select person_id, condition_concept_id, condition_start_date
+from condition_occurrence
+order by condition_start_date</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span role="status">First 1,000 rows shown, in 0.8 s</span></div>
+    <div class="note warn"><p>This result was cut off at 1,000 rows. Add a filter or an aggregate to see the rest.</p></div>
+    <table>
+      <tr><th class="num">person_id</th><th class="num">condition_concept_id</th><th>condition_start_date</th></tr>
+      <tr><td class="num">3911</td><td class="num">372328</td><td>1909-02-11</td></tr>
+      <tr><td class="num">1204</td><td class="num">4112343</td><td>1909-05-30</td></tr>
+      <tr><td class="num">4418</td><td class="num">40481087</td><td>1909-06-18</td></tr>
+      <tr><td class="num">287</td><td class="num">260139</td><td>1909-09-02</td></tr>
+    </table>
+  </section>
+
+  <section class="in-query" data-screen="query-update" data-personas="clinical-researcher data-analyst hiring-reviewer phone-visitor" data-title="New version while on Query" data-desc="Results are on screen, so nothing reloads by itself. The strip says what a reload clears.">
+    <div class="update" role="status"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 8.5A7 7 0 0 0 4 6L2.5 8M2.5 3.5V8H7M3.5 11.5A7 7 0 0 0 16 14l1.5-2M17.5 16.5V12H13"/></svg>
+      <div><strong>A new version of Query is available.</strong><p>Reloading keeps your filter and SQL, but clears query results.</p></div>
+      <button class="btn quiet" data-later data-interactive>Later</button><button class="btn" data-goto="query">Reload</button></div>
+    <h1>Query</h1>
+<pre class="sql" contenteditable data-interactive>select c.concept_name, count(distinct co.person_id) as people
+from condition_occurrence co
+join concept c on c.concept_id = co.condition_concept_id
+group by c.concept_name
+order by people desc</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button><span role="status">80 rows · First 3 shown · 0.8 s</span></div>
+    <table>
+      <tr><th>concept_name</th><th class="num">people</th></tr>
+      <tr><td>Osteoarthritis</td><td class="num">2694</td></tr>
+      <tr><td>Viral sinusitis</td><td class="num">2686</td></tr>
+      <tr><td>Acute viral pharyngitis</td><td class="num">2606</td></tr>
+    </table>
+  </section>
+
+  <section class="in-query" data-screen="query-error" data-personas="data-analyst phone-visitor" data-title="SQL error" data-desc="The database's own message, with the SQL left as typed.">
+    <h1>Query</h1>
+<pre class="sql" contenteditable data-interactive>select persn_id from person</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button></div>
+    <div class="note bad" role="alert"><strong>The database rejected this query.</strong><pre>column "persn_id" does not exist
+LINE 1: select persn_id from person
+               ^
+HINT:  Perhaps you meant to reference the column "person.person_id".</pre></div>
+  </section>
+
+  <section class="in-query" data-screen="query-blocked" data-personas="data-analyst phone-visitor" data-title="Change refused" data-desc="The query tried to change data. Nothing was changed.">
+    <h1>Query</h1>
+<pre class="sql" contenteditable data-interactive>delete from person where person_id = 6</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button></div>
+    <div class="note bad" role="alert"><strong>Queries can only read data. Nothing was changed.</strong><pre>permission denied for table person</pre></div>
+  </section>
+
+  <section class="in-query" data-screen="query-offline" data-personas="data-analyst" data-title="Query service down" data-desc="The kernel is not running. The SQL is kept, with the command that starts it.">
+    <h1>Query</h1>
+<pre class="sql" contenteditable data-interactive>select count(*) from person</pre>
+    <div class="row"><button class="btn" data-goto="query-running">Run SQL</button></div>
+    <div class="note bad" role="alert"><strong>The query service is not running.</strong><p>Your SQL is kept. Start the kernel with <code>docker compose up -d kernel</code>, then run again.</p></div>
+  </section>
+
+  <section class="in-cohorts" data-screen="panel-unavailable" data-personas="hiring-reviewer" data-title="One app is down" data-desc="The Cohorts app did not load. The shell and the Query app still work.">
+    <h1>Cohorts</h1><div class="note bad" role="alert"><strong>The Cohorts app did not load.</strong><p>It is served separately and nothing answered at its address. Start it with <code>docker compose up -d cohorts</code>. The Query app still works.</p><button class="btn quiet" data-goto="cohorts">Try again</button></div>
+  </section>
+
+</div>
+<script>
+// Mockup runtime: one screen at a time, hash routing (#screen-id deep links for review
+// comments), and the review layer. Uses dataset, never attribute strings, so the gate's
+// markup scan ignores it. Extend via window.mockup (see the header comment); don't fork.
+(function () {
+  var screens = Array.prototype.slice.call(document.querySelectorAll('section'))
+    .filter(function (s) { return s.dataset.screen; });
+  var ids = screens.map(function (s) { return s.dataset.screen; });
+  var qs = location.search;
+  var noBar = /[?&]nobar\b/.test(qs) || (/HeadlessChrome/.test(navigator.userAgent) && !/[?&]bar\b/.test(qs));
+  var custom = {}, ui = null;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function cur() { var h = location.hash.slice(1); return ids.indexOf(h) >= 0 ? h : ids[0]; }
+  function info(id) {
+    var s = screens[ids.indexOf(id)], h = s && s.querySelector('h1');
+    return [s && s.dataset.title || (h ? h.textContent.trim() : id), s && s.dataset.desc || ''];
+  }
+  function go(id) { if (ids.indexOf(id) >= 0) { location.hash = id; if (ui) ui.panel.hidden = true; } }
+  function step(d) { var j = ids.indexOf(cur()) + d; if (ids[j]) go(ids[j]); }
+  function show() {
+    var c = cur();
+    screens.forEach(function (s) { s.classList.toggle('on', s.dataset.screen === c); });
+    window.scrollTo(0, 0);
+    if (ui) ui.refresh();
+  }
+
+  // Sibling files (e.g. one mockup per persona) for the persona switch.
+  var files = [], here = decodeURIComponent(location.pathname.split('/').pop() || '');
+  var fm = document.querySelector('meta[name="mockup-files"]');
+  if (fm) fm.content.split(';').forEach(function (p) {
+    var kv = p.split('='); if (kv.length === 2 && kv[1].trim()) files.push([kv[0].trim(), kv[1].trim()]);
+  });
+  var fi = files.map(function (f) { return f[1]; }).indexOf(here);
+  function persona(d) {
+    if (files.length < 2) return;
+    var j = ((fi < 0 ? 0 : fi) + d + files.length) % files.length;
+    location.href = files[j][1] + location.search + location.hash;
+  }
+  var verMeta = document.querySelector('meta[name="mockup-version"]'), ver = verMeta ? verMeta.content : '';
+  var personaMeta = document.querySelector('meta[name="persona"]');
+  var who = fi >= 0 ? files[fi][0] : (personaMeta ? personaMeta.content : '?');
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && !(el.dataset && el.dataset.goto)) el = el.parentElement;
+    if (el && !(el.closest && el.closest('.mk-ui'))) { e.preventDefault(); go(el.dataset.goto); return; }
+    // Unwired click on something that looks clickable → flash the real hotspots.
+    var t = e.target.closest && e.target.closest('button, a, [role="button"], .card, tr, [data-flash]');
+    if (ui && t && !t.closest('.mk-ui, [data-interactive], select, input, textarea, label')) {
+      document.body.classList.add('mk-flash'); setTimeout(function () { document.body.classList.remove('mk-flash'); }, 650);
+    }
+  });
+  window.addEventListener('hashchange', show);
+
+  var defaults = [
+    { keys: ['0'], shown: '0', label: 'All screens' },
+    { keys: ['ArrowLeft', 'ArrowRight'], shown: '← →', label: 'Previous / next screen' },
+    { keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], shown: '1–9', label: 'Screen N' },
+    { keys: ['i'], shown: 'i', label: 'Show or hide the screen header' },
+    { keys: ['.'], shown: '.', label: 'Hide or show this bar' },
+    { keys: ['h'], shown: 'h', label: 'Hide or show everything (bar, header, help)' },
+    { keys: ['p', 'P'], shown: 'P ⇧P', label: 'Next / previous persona file', files: true },
+    { keys: ['?'], shown: '?', label: 'Show or hide these shortcuts' },
+    { keys: ['Escape'], shown: 'Esc', label: 'Close the panel or shortcuts' }
+  ];
+
+  if (!noBar) ui = build();
+  function build() {
+    var css = document.createElement('style');
+    css.textContent = [
+      '.mk-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:6px;padding:6px;background:#111;color:#fff;border:1px solid rgb(255 255 255/.14);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.28);font:500 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:calc(100vw - 24px);overflow-x:auto}',
+      '.mk-bar::-webkit-scrollbar{display:none}',
+      '.mk-bar button,.mk-bar select{all:unset;cursor:pointer;padding:6px 10px;border-radius:8px;color:rgb(255 255 255/.78);white-space:nowrap}',
+      '.mk-bar button:hover,.mk-bar select:hover{color:#fff;background:rgb(255 255 255/.1)}',
+      '.mk-bar button:disabled{opacity:.35;cursor:default;background:none}',
+      '.mk-bar select option{color:#111}',
+      '.mk-bar .pos{color:rgb(255 255 255/.6);font-variant-numeric:tabular-nums;padding:0 4px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}',
+      '.mk-bar .pos b{color:#fff;font-weight:600}',
+      '.mk-bar .sep{width:1px;height:20px;background:rgb(255 255 255/.16);flex-shrink:0}',
+      '.mk-pill{all:unset;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:1000;cursor:pointer;display:none;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#111;color:rgb(255 255 255/.78);border:1px solid rgb(255 255 255/.14);box-shadow:0 10px 30px rgb(0 0 0/.28);font:500 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:.7;transition:opacity .15s}',
+      '.mk-pill:hover,.mk-pill:focus-visible{opacity:1;color:#fff}',
+      'body.mk-has-bar{padding-bottom:72px}',
+      'body.mk-flash [data-goto],body.mk-flash [data-interactive]{outline:2px solid var(--mk-accent,#2563eb) !important;outline-offset:2px}',
+      '.mk-help{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1001;background:#111;color:#fff;border:1px solid rgb(255 255 255/.14);border-radius:12px;padding:12px 14px;font:500 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 10px 30px rgb(0 0 0/.3);display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;white-space:nowrap}',
+      '.mk-help kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 6px;border-radius:5px;background:rgb(255 255 255/.14);font:600 12px ui-monospace,Menlo,monospace;margin-right:2px}',
+      '.mk-help span{color:rgb(255 255 255/.75)}',
+      '.mk-help .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px;padding-top:8px;border-top:1px solid rgb(255 255 255/.14)}',
+      '.mk-help .foot button{all:unset;cursor:pointer;background:var(--mk-accent,#2563eb);color:#fff;padding:5px 12px;border-radius:8px;font-weight:600}',
+      '.mk-head{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#fff;border-bottom:1px solid #e3e5ea;font:500 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;position:sticky;top:0;z-index:6}',
+      '.mk-head .l{display:flex;align-items:center;gap:6px;flex-shrink:0}',
+      '.mk-head .chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;border:1px solid #e3e5ea;font-size:12px;white-space:nowrap}',
+      '.mk-head .chip.brand{border-color:transparent;background:#eef1f7;color:var(--mk-accent,#2563eb);font-weight:600}',
+      '.mk-head .n{font-size:12px;color:#5f6470;white-space:nowrap;margin-left:4px}',
+      '.mk-head .c{flex:1;min-width:0}',
+      '.mk-head .c b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.mk-head .c span{color:#5f6470;font-size:12.5px;line-height:1.4}',
+      '.mk-head .x{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:#5f6470}',
+      '.mk-head .x:hover{background:#f4f5f7;color:#111}',
+      '.mk-panel{position:fixed;inset:0;z-index:999;background:rgb(17 17 17/.35);display:grid;place-items:center;padding:24px}',
+      '.mk-panel>div{background:#fff;color:#111;border-radius:14px;padding:20px;max-width:1100px;width:100%;max-height:calc(100vh - 140px);overflow:auto;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
+      '.mk-panel h3{margin:0 0 4px;font-size:17px}',
+      '.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}',
+      '.mk-card{all:unset;cursor:pointer;display:flex;flex-direction:column;border:1px solid #e3e5ea;border-radius:12px;padding:12px 14px;transition:transform .12s,box-shadow .12s}',
+      '.mk-card:hover,.mk-card:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 2px var(--mk-accent,#2563eb),0 10px 24px rgb(0 0 0/.12)}',
+      '.mk-card.cur{box-shadow:0 0 0 2px var(--mk-accent,#2563eb)}',
+      '.mk-card small{color:#5f6470}',
+      '.mk-card .d{color:#5f6470;font-size:12.5px;margin-top:4px;flex:1}',
+      '.mk-card .o{align-self:flex-end;margin-top:8px;padding:4px 10px;border-radius:999px;background:var(--mk-accent,#2563eb);color:#fff;font-size:12px;font-weight:600}',
+      'body.mk-has-bar [data-changed].mk-new{outline:2px dashed var(--mk-accent,#2563eb);outline-offset:3px}',
+      '.mk-head .chip.new{border-color:transparent;background:var(--mk-accent,#2563eb);color:#fff;font-weight:600}',
+      '.mk-ui[hidden]{display:none !important}'
+    ].join('\n');
+    document.head.appendChild(css);
+    function make(tag, cls, html) { var e = document.createElement(tag); e.className = 'mk-ui ' + cls; if (html) e.innerHTML = html; return e; }
+
+    if (ver) Array.prototype.forEach.call(document.querySelectorAll('[data-changed="' + ver + '"]'), function (el) { el.classList.add('mk-new'); });
+    var head = make('header', 'mk-head');
+    document.body.insertBefore(head, document.body.firstChild);
+    var panel = make('div', 'mk-panel'); panel.hidden = true; document.body.appendChild(panel);
+    var help = make('div', 'mk-help'); document.body.appendChild(help);
+    var bar = make('div', 'mk-bar',
+      '<button data-nav="panel" title="All screens (0)">⌂ Screens</button><span class="sep"></span>' +
+      (files.length > 1 ? '<select title="Persona (P / Shift+P)">' + files.map(function (f, j) {
+        return '<option value="' + j + '"' + (j === fi ? ' selected' : '') + '>' + esc(f[0]) + '</option>'; }).join('') +
+        '</select><span class="sep"></span>' : '<span class="pos">' + esc(who) + '</span><span class="sep"></span>') +
+      '<button data-nav="prev" title="Previous screen (←)">‹</button><span class="pos" data-pos></span>' +
+      '<button data-nav="next" title="Next screen (→)">›</button><span class="sep"></span>' +
+      '<button data-nav="info" title="Screen header (i)">ⓘ Info</button>' +
+      '<button data-nav="help" title="Keyboard shortcuts (?)">⌨ Shortcuts</button>' +
+      '<button data-nav="hide" title="Hide bar (.)">✕</button>');
+    document.body.appendChild(bar);
+    var pill = make('button', 'mk-pill', '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3"/></svg>Show bar'); pill.title = 'Show the review bar (.)'; document.body.appendChild(pill);
+
+    function setHead(h) { head.hidden = h; store('mk-head-hidden', h ? '1' : ''); }
+    function setBar(h) { bar.style.display = h ? 'none' : 'flex'; pill.style.display = h ? 'flex' : 'none';
+      document.body.classList.toggle('mk-has-bar', !h); store('mk-bar-hidden', h ? '1' : ''); }
+    function setHelp(h) { help.hidden = h; if (h) store('mk-help-seen', '1'); }
+    function renderHelp() {
+      var rows = defaults.filter(function (r) {
+        if (r.files && files.length < 2) return false;
+        return !r.keys.every(function (k) { return custom[k]; });
+      }).map(function (r) { return [r.shown, r.label]; });
+      var seen = {};
+      Object.keys(custom).forEach(function (k) { var c = custom[k]; if (!seen[c.id]) { seen[c.id] = 1; rows.push([c.shown, c.label]); } });
+      help.innerHTML = rows.map(function (r) {
+        return '<div>' + r[0].split(' ').map(function (k) { return '<kbd>' + esc(k) + '</kbd>'; }).join(' ') + '</div><span>' + esc(r[1]) + '</span>';
+      }).join('') + '<div class="foot"><span>Tip: click anything; unwired items flash what is clickable</span><button data-close>Got it</button></div>';
+    }
+    function togglePanel() {
+      if (!panel.hidden) { panel.hidden = true; return; }
+      var c = cur();
+      panel.innerHTML = '<div><h3>' + esc(who) + ' · ' + ids.length + ' screens</h3><small style="color:#5f6470">Click a screen · Esc to close</small><div class="mk-grid">' +
+        ids.map(function (id, j) { var m = info(id);
+          return '<button class="mk-card' + (id === c ? ' cur' : '') + '" data-s="' + esc(id) + '"><small>Screen ' + (j + 1) + ' · ' + esc(id) +
+            '</small><b>' + esc(m[0]) + '</b><span class="d">' + esc(m[1]) + '</span><span class="o">Open screen →</span></button>'; }).join('') + '</div></div>';
+      panel.hidden = false;
+    }
+    function refresh() {
+      var c = cur(), j = ids.indexOf(c), m = info(c);
+      bar.querySelector('[data-pos]').innerHTML = '<b>' + (j + 1) + '/' + ids.length + '</b> ' + esc(m[0]);
+      bar.querySelector('[data-nav=prev]').disabled = j <= 0;
+      bar.querySelector('[data-nav=next]').disabled = j >= ids.length - 1;
+      var fresh = ver ? screens[j].querySelectorAll('[data-changed="' + ver + '"]').length : 0;
+      head.innerHTML = '<div class="l"><span class="chip brand">' + esc(document.title.replace(/^Mockup\s*[—-]\s*/, '')) +
+        '</span>' + (ver ? '<span class="chip">v' + esc(ver) + '</span>' : '') +
+        (fresh ? '<span class="chip new">' + fresh + ' changed in v' + esc(ver) + '</span>' : '') + '<span class="chip">' + esc(who) + '</span><span class="n">Screen ' + (j + 1) + ' of ' + ids.length + ' · ' + esc(c) + '</span></div>' +
+        '<div class="c"><b>' + esc(m[0]) + '</b><span>' + esc(m[1]) + '</span></div><button class="x" title="Hide header (i)">✕</button>';
+    }
+
+    head.addEventListener('click', function (e) { if (e.target.closest('.x')) setHead(true); });
+    panel.addEventListener('click', function (e) { var c = e.target.closest('.mk-card'); if (c) go(c.dataset.s); else if (e.target === panel) panel.hidden = true; });
+    help.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) setHelp(true); });
+    pill.addEventListener('click', function () { setBar(false); });
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var n = b.dataset.nav;
+      if (n === 'panel') togglePanel(); else if (n === 'prev') step(-1); else if (n === 'next') step(1);
+      else if (n === 'info') setHead(!head.hidden); else if (n === 'help') setHelp(!help.hidden);
+      else if (n === 'hide') { setHelp(true); setBar(true); }
+    });
+    var sel = bar.querySelector('select');
+    if (sel) sel.addEventListener('change', function () { persona(+sel.value - (fi < 0 ? 0 : fi)); });
+
+    setHead(store('mk-head-hidden') === '1');
+    setBar(store('mk-bar-hidden') === '1');
+    help.hidden = store('mk-help-seen') === '1';
+    renderHelp();
+    return { panel: panel, refresh: refresh, renderHelp: renderHelp, togglePanel: togglePanel,
+             toggleHead: function () { setHead(!head.hidden); }, toggleBar: function () { setBar(bar.style.display !== 'none'); },
+             toggleHelp: function () { setHelp(!help.hidden); },
+             // h: any review UI visible -> hide it all (pill too, clean screen); else bring back bar + header
+             toggleAll: function () {
+               var on = bar.style.display !== 'none' || !head.hidden || !help.hidden || !panel.hidden || pill.style.display !== 'none';
+               if (on) { panel.hidden = true; setHelp(true); setHead(true); setBar(true); pill.style.display = 'none'; }
+               else { setBar(false); setHead(false); } }, closeAll: function () { panel.hidden = true; if (!help.hidden) setHelp(true); } };
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    var k = e.key;
+    if (custom[k]) { custom[k].fn(e); e.preventDefault(); return; }
+    if (k === 'ArrowRight') step(1);
+    else if (k === 'ArrowLeft') step(-1);
+    else if (/^[1-9]$/.test(k)) go(ids[+k - 1]);
+    else if (k === 'p') persona(1);
+    else if (k === 'P') persona(-1);
+    else if (!ui) return;
+    else if (k === '0') ui.togglePanel();
+    else if (k === 'i') ui.toggleHead();
+    else if (k === '.') ui.toggleBar();
+    else if (k === 'h') ui.toggleAll();
+    else if (k === '?') ui.toggleHelp();
+    else if (k === 'Escape') ui.closeAll();
+    else return;
+    e.preventDefault();
+  });
+
+  var n = 0;
+  window.mockup = {
+    screens: ids.slice(), current: cur, go: go,
+    // addShortcut('o', 'Overview', fn) · addShortcut(['1','2'], 'Task N', fn, '1–9')
+    addShortcut: function (keys, label, fn, shown) {
+      keys = [].concat(keys); var id = ++n;
+      keys.forEach(function (k) { custom[k] = { id: id, label: label, fn: fn, shown: shown || keys.join(' ') }; });
+      if (ui) ui.renderHelp();
+    }
+  };
+  show();
+})();
+</script>
+<script>
+// Local examples for the clickable prototype. No database connection.
+document.querySelectorAll('.theme input').forEach(i => {
+  i.checked = i.value === theme.choice
+  i.onchange = () => theme.set(i.value)
+})
+const screen = id => document.querySelector('[data-screen="'+id+'"]')
+const conditions = [
+  ['Acute bronchitis',260139,452,1741,802,2543],
+  ['Acute viral pharyngitis',4112343,463,1780,826,2606],
+  ['Osteoarthritis',80180,479,1844,850,2694],
+  ['Otitis media',372328,364,1390,635,2025],
+  ['Streptococcal sore throat',28060,300,1140,537,1677],
+  ['Viral sinusitis',40481087,477,1839,847,2686]
+]
+let condition=conditions[0]
+const filtered=screen('cohorts-filtered'), detail=screen('cohort-detail')
+function choose(c){
+  condition=c
+  filtered.querySelector('th:last-child').textContent='People with '+c[0].toLowerCase()
+  filtered.querySelectorAll('tr[data-goto]').forEach((row,i)=>{
+    row.cells[3].textContent=c[i+2].toLocaleString('en-US')+' ('+Math.round(100*c[i+2]/row.dataset.total)+'%)'
+  })
+  document.querySelectorAll('[data-screen=cohorts-filtered] .choices button,[data-screen=cohorts-update] .choices button').forEach(b=>b.classList.toggle('active',b.dataset.id==c[1]))
+}
+for(const picker of document.querySelectorAll('.picker')){
+  const page=picker.parentElement, list=picker.querySelector('.choices'), input=picker.querySelector('input')
+  page.classList.add('browse')
+  list.style.display='grid'
+  list.replaceChildren()
+  for(const c of conditions){
+    const b=document.createElement('button')
+    b.dataset.id=c[1]
+    b.innerHTML=c[0]+'<small>'+c[1]+'</small>'
+    if(filtered){
+      b.dataset.goto='cohorts-filtered'
+      b.onclick=()=>{choose(c);input.value='';input.dispatchEvent(new Event('input'))}
+    }else b.disabled=true
+    list.append(b)
+  }
+  const empty=document.createElement('p')
+  empty.hidden=true
+  empty.textContent='No matching condition in this sample.'
+  list.append(empty)
+  input.oninput=()=>{
+    const term=input.value.trim().toLowerCase()
+    for(const b of list.querySelectorAll('button')) b.hidden=!b.textContent.toLowerCase().includes(term)
+    empty.hidden=!!list.querySelector('button:not([hidden])')
+  }
+  input.onkeydown=e=>{
+    if(e.key==='Enter'){
+      if(input.value.toLowerCase()==='migraine') mockup.go('cohorts-empty')
+      else list.querySelector('button:not([hidden])')?.click()
+    }
+  }
+  page.querySelectorAll('tr[data-goto]').forEach((row,i)=>{
+    const name=row.cells[0].textContent, description=row.cells[1].textContent, count=row.cells[2].textContent
+    row.dataset.total=count.replace(',','')
+    row.cells[0].innerHTML='<strong>'+name+'</strong><small>'+description+'</small>'
+    if(!detail)return
+    row.tabIndex=0
+    row.onkeydown=e=>{if(e.key==='Enter')row.click()}
+    row.onclick=()=>{
+      detail.querySelector('button').dataset.goto=page.dataset.screen
+      detail.querySelector('h1').textContent=name
+      detail.querySelector('h1+p').textContent=description+' · Cohort ID '+[3,1,2,4][i]+(page===filtered?' · '+condition[i+2].toLocaleString('en-US')+' people with '+condition[0].toLowerCase():'')
+      detail.querySelectorAll('.facts b').forEach((b,j)=>b.textContent=[count,['51%','52%','49%','51%'][i],[41,42,39,41][i]][j])
+      detail.querySelectorAll('.meter').forEach((meter,j)=>{
+        const n=conditions[[2,5,1,0][j]][i+2]
+        meter.parentElement.nextElementSibling.textContent=n.toLocaleString('en-US')
+        meter.firstChild.style.width=100*n/row.dataset.total+'%'
+      })
+    }
+  })
+}
+if(filtered)choose(condition)
+const retrySearch=screen('cohorts-empty')?.querySelector('input')
+if(retrySearch)retrySearch.oninput=()=>{
+  const search=screen('cohorts').querySelector('input')
+  search.value=retrySearch.value
+  search.dispatchEvent(new Event('input'))
+  mockup.go('cohorts')
+  requestAnimationFrame(()=>search.focus())
+}
+// Phone: the Menu button opens the account area. Going to another screen closes it.
+const more=document.querySelector('.more')
+const openMenu=on=>{more.setAttribute('aria-expanded',on);document.querySelector('.device').classList.toggle('menu-open',on)}
+more.onclick=()=>openMenu(more.getAttribute('aria-expanded')==='false')
+addEventListener('hashchange',()=>openMenu(false))
+// The comparison chart: day, share, low and high in hundredths of a percent, from the sample data.
+const matching={"before":{"p":0.00419,"curves":[[[0,0.0,0.0,0.0],[5,16.7,5.4,51.6],[6,27.8,11.6,66.6],[7,38.9,18.6,81.4],[8,44.4,22.3,88.7],[9,72.2,42.0,124.1],[10,111.1,71.8,171.7],[11,122.2,80.6,185.0],[12,127.8,85.1,191.7],[13,133.3,89.6,198.3],[14,177.8,126.1,250.5],[15,211.2,154.1,289.1],[16,239.0,177.8,320.9],[17,283.5,216.2,371.3],[18,311.3,240.4,402.6],[19,339.1,264.8,433.7],[20,372.5,294.3,470.8],[21,389.2,309.1,489.3],[22,422.5,338.9,526.2],[23,450.3,363.8,556.8],[24,461.5,373.8,569.0],[25,500.4,408.9,611.7],[26,517.1,424.0,629.9],[27,556.0,459.4,672.3],[28,595.0,494.9,714.6],[29,606.1,505.0,726.7],[30,628.4,525.4,750.7],[31,645.1,540.7,768.8],[32,678.5,571.4,804.8],[33,689.6,581.6,816.8],[34,695.2,586.7,822.8],[35,711.9,602.1,840.8],[37,750.9,638.1,882.6],[38,778.7,663.9,912.5],[39,801.0,684.5,936.3],[40,817.7,700.0,954.2],[41,840.0,720.7,977.9],[42,851.1,731.0,989.8],[43,884.5,762.1,1025.4],[44,912.4,788.1,1055.1],[45,917.9,793.3,1061.0],[46,934.6,808.9,1078.8],[47,979.2,850.5,1126.0],[48,1007.0,876.6,1155.6],[49,1034.9,902.7,1185.0],[50,1046.0,913.2,1196.8],[51,1062.7,928.9,1214.5],[52,1096.1,960.3,1249.8],[53,1118.4,981.3,1273.3],[54,1135.1,997.0,1290.9],[55,1146.2,1007.5,1302.7],[56,1162.9,1023.2,1320.3],[57,1179.6,1039.0,1337.9],[58,1207.5,1065.3,1367.2],[59,1240.9,1096.9,1402.3],[60,1252.0,1107.4,1414.0],[61,1274.3,1128.5,1437.4],[62,1285.4,1139.0,1449.1],[63,1291.0,1144.3,1454.9],[64,1346.7,1197.1,1513.3],[65,1369.0,1218.3,1536.6],[66,1396.8,1244.7,1565.8],[67,1402.4,1250.0,1571.6],[68,1430.2,1276.5,1600.7],[69,1480.4,1324.2,1653.1],[70,1508.2,1350.8,1682.2],[71,1547.2,1388.0,1722.9],[72,1569.5,1409.3,1746.1],[74,1591.8,1430.6,1769.3],[75,1619.7,1457.2,1798.3],[76,1653.2,1489.2,1833.2],[77,1669.9,1505.3,1850.6],[78,1681.1,1515.9,1862.2],[79,1697.8,1532.0,1879.6],[80,1736.9,1569.4,1920.1],[81,1787.1,1617.6,1972.2],[82,1820.6,1649.7,2006.9],[83,1837.3,1665.8,2024.3],[84,1859.6,1687.2,2047.4],[85,1893.1,1719.4,2082.1],[86,1898.7,1724.8,2087.8],[87,1926.6,1751.6,2116.7],[88,1954.5,1778.5,2145.6],[89,1976.8,1799.9,2168.6]],[[0,0.0,0.0,0.0],[5,48.2,18.1,127.9],[6,72.3,32.5,160.2],[7,84.3,40.3,176.1],[8,132.5,73.6,238.0],[10,156.6,91.2,268.2],[11,192.8,118.5,312.7],[14,204.8,127.8,327.4],[15,228.9,146.6,356.6],[16,253.0,165.7,385.4],[17,289.2,194.7,428.3],[18,325.3,224.2,470.8],[19,349.4,244.1,498.9],[20,373.5,264.1,526.9],[21,385.5,274.2,540.8],[22,397.6,284.3,554.7],[24,445.8,325.0,610.1],[25,470.0,345.6,637.6],[26,494.1,366.2,665.1],[27,554.4,418.2,733.3],[31,578.5,439.2,760.4],[32,602.7,460.2,787.4],[35,614.7,470.7,800.9],[37,626.8,481.3,814.4],[38,663.0,513.1,854.9],[41,675.1,523.7,868.3],[43,687.2,534.3,881.7],[44,723.4,566.4,921.9],[45,747.6,587.8,948.6],[46,771.8,609.2,975.3],[47,795.9,630.8,1001.9],[48,844.2,674.0,1055.0],[49,868.4,695.6,1081.5],[50,880.5,706.5,1094.7],[51,904.6,728.2,1121.1],[53,928.8,750.0,1147.5],[55,952.9,771.8,1173.8],[56,977.1,793.6,1200.1],[57,1001.3,815.5,1226.4],[58,1025.4,837.4,1252.6],[62,1037.5,848.4,1265.7],[64,1049.6,859.4,1278.8],[65,1073.7,881.4,1305.0],[66,1097.9,903.4,1331.1],[67,1134.1,936.5,1370.2],[69,1170.4,969.7,1409.2],[70,1182.4,980.7,1422.2],[71,1206.6,1002.9,1448.3],[72,1218.7,1014.0,1461.3],[73,1230.8,1025.1,1474.3],[74,1267.1,1058.5,1513.2],[75,1291.3,1080.8,1539.1],[76,1315.5,1103.1,1565.0],[77,1327.6,1114.3,1578.0],[78,1351.8,1136.6,1603.8],[79,1363.9,1147.8,1616.8],[80,1376.0,1159.0,1629.7],[81,1388.1,1170.2,1642.6],[83,1400.2,1181.4,1655.5],[84,1424.3,1203.8,1681.3],[85,1436.4,1215.0,1694.2],[87,1448.5,1226.3,1707.0],[88,1484.8,1260.0,1745.6],[89,1496.9,1271.2,1758.5]]],"followed":[[1800,1688,1573,1438],[830,783,743,703]],"balance":[["Peptic ulcer",36.6,15.9],["Angiodysplasia of stomach",18.2,6.5],["Esophagitis",18.8,7.5],["Ulcerative colitis",18.6,8.6],["Polyp of colon",17.3,7.7],["female",50.3,52.4],["age",39,39]],"smd":[0.483,0.36,0.341,0.297,0.292,0.042,0.021],"split":[{"p":0.00227,"followed":[[1142,1102,1067,1024],[698,659,627,596]],"end":[[983.5,824.3,1171.6],[1448.6,1207.9,1732.3]]},{"p":5e-05,"followed":[[658,586,506,414],[132,124,116,107]],"end":[[3697.7,3341.3,4079.2],[1753.9,1201.9,2520.5]]}]},"after":{"p":0.91293,"curves":[[[0,0.0,0.0,0.0],[6,12.1,1.7,85.8],[7,24.3,6.1,96.7],[8,36.4,11.8,112.5],[9,72.8,32.8,161.4],[10,97.1,48.7,193.2],[11,121.4,65.5,224.4],[13,133.5,74.2,239.8],[14,157.8,91.9,270.2],[15,194.2,119.5,315.1],[16,206.4,128.8,329.9],[17,242.9,157.4,373.9],[18,255.0,167.0,388.4],[19,291.5,196.3,431.7],[20,327.9,226.0,474.6],[21,340.1,236.0,488.7],[22,364.4,256.2,517.0],[23,388.7,276.4,545.2],[24,400.8,286.6,559.2],[25,413.0,296.8,573.2],[26,425.1,307.1,587.1],[27,461.6,338.0,628.8],[28,498.0,369.1,670.3],[29,510.2,379.6,684.1],[30,534.5,400.5,711.6],[32,546.6,411.0,725.3],[33,558.8,421.5,739.0],[37,595.2,453.2,779.9],[38,619.5,474.4,807.1],[40,631.7,485.0,820.7],[42,643.8,495.7,834.3],[44,680.3,527.7,874.9],[46,716.7,559.9,915.3],[47,765.3,603.0,969.1],[48,789.6,624.6,995.9],[49,813.9,646.3,1022.6],[51,826.1,657.2,1036.0],[52,850.4,678.9,1062.6],[53,886.8,711.6,1102.6],[54,899.0,722.6,1115.8],[56,935.5,755.4,1155.6],[58,959.8,777.4,1182.1],[59,996.2,810.3,1221.8],[60,1008.4,821.4,1235.0],[62,1020.5,832.4,1248.2],[64,1044.8,854.5,1274.5],[65,1069.1,876.6,1300.8],[66,1081.3,887.6,1314.0],[68,1105.6,909.8,1340.3],[69,1117.8,920.9,1353.4],[70,1154.3,954.3,1392.8],[72,1166.4,965.4,1405.9],[74,1190.8,987.8,1432.2],[75,1215.2,1010.1,1458.4],[76,1276.1,1066.1,1523.8],[77,1312.6,1099.8,1562.9],[78,1324.8,1111.0,1576.0],[80,1361.4,1144.8,1615.1],[81,1385.8,1167.3,1641.1],[82,1410.1,1189.9,1667.1],[87,1422.3,1201.2,1680.1],[88,1458.9,1235.1,1719.0],[89,1495.4,1269.1,1757.9]],[[0,0.0,0.0,0.0],[5,48.5,18.2,128.8],[6,72.8,32.8,161.4],[7,85.0,40.6,177.4],[8,133.5,74.2,239.8],[10,157.8,91.9,270.2],[11,194.2,119.4,315.0],[14,206.3,128.8,329.8],[15,230.6,147.7,359.1],[16,254.9,166.9,388.2],[17,291.3,196.2,431.4],[18,327.7,225.9,474.2],[19,351.9,245.9,502.5],[20,376.2,266.1,530.7],[21,388.3,276.2,544.7],[22,400.5,286.4,558.7],[24,449.1,327.4,614.5],[25,473.4,348.1,642.2],[26,497.7,368.9,669.9],[27,558.5,421.3,738.5],[31,582.8,442.4,765.9],[32,607.1,463.5,793.1],[35,619.2,474.2,806.7],[37,631.4,484.8,820.3],[38,667.9,516.8,861.0],[41,680.0,527.5,874.6],[43,692.2,538.3,888.1],[44,728.7,570.5,928.6],[45,753.0,592.1,955.5],[46,777.4,613.7,982.3],[47,801.7,635.4,1009.1],[48,850.4,678.9,1062.6],[49,874.7,700.7,1089.3],[50,886.9,711.7,1102.6],[51,911.2,733.6,1129.2],[53,935.6,755.5,1155.8],[55,959.9,777.5,1182.3],[56,984.2,799.5,1208.8],[57,1008.6,821.5,1235.2],[58,1032.9,843.6,1261.6],[62,1045.1,854.7,1274.8],[64,1057.2,865.7,1288.0],[65,1081.6,887.9,1314.3],[66,1105.9,910.1,1340.7],[67,1142.4,943.4,1380.1],[69,1178.9,976.8,1419.4],[70,1191.1,988.0,1432.5],[71,1215.4,1010.3,1458.7],[72,1227.6,1021.5,1471.8],[73,1239.8,1032.7,1484.9],[74,1276.3,1066.3,1524.1],[75,1300.7,1088.8,1550.2],[76,1325.1,1111.2,1576.3],[77,1337.3,1122.5,1589.3],[78,1361.6,1145.0,1615.4],[79,1373.8,1156.3,1628.4],[80,1386.0,1167.6,1641.4],[81,1398.2,1178.8,1654.4],[83,1410.4,1190.1,1667.4],[84,1434.7,1212.7,1693.4],[85,1446.9,1224.0,1706.3],[87,1459.1,1235.3,1719.3],[88,1495.7,1269.3,1758.2],[89,1507.8,1280.6,1771.1]]],"followed":[[824,781,741,698],[824,777,737,697]],"balance":[["Peptic ulcer",15.4,16.0],["Angiodysplasia of stomach",6.2,6.6],["Esophagitis",7.6,7.5],["Ulcerative colitis",8.1,8.6],["Polyp of colon",6.9,7.8],["female",51.9,52.4],["age",38,39]],"smd":[0.017,0.015,0.005,0.018,0.033,0.01,0.036],"split":[{"p":0.00552,"followed":[[697,673,652,626],[692,653,621,590]],"end":[[977.6,779.0,1223.4],[1461.2,1218.6,1747.1]]},{"p":1e-05,"followed":[[127,108,89,72],[132,124,116,107]],"end":[[4330.7,3522.0,5237.6],[1753.9,1201.9,2520.5]]}]}}
+let curves={}
+const plot=document.querySelector('.plot')
+const at=(points,day)=>points.findLast(p=>p[0]<=day)
+const pct=v=>(v/100).toFixed(1)+'%'
+function draw(){
+  const w=plot.clientWidth, h=w<500?250:320, L=38, R=84, T=8, B=26
+  if(!w)return
+  const x=d=>L+(w-L-R)*d/90, y=v=>T+(h-T-B)*(1-v/2500)
+  const step=(pts,k)=>pts.map((p,i)=>(i?'H'+x(p[0])+'V'+y(p[k]):'M'+x(p[0])+','+y(p[k]))).join('')+'H'+x(90)
+  const back=pts=>'L'+x(90)+','+y(pts.at(-1)[2])+pts.toReversed().map((p,i,a)=>'H'+x(p[0])+(a[i+1]?'V'+y(a[i+1][2]):'')).join('')+'Z'
+  const names=Object.keys(curves), color=i=>'var(--'+['one','two'][i]+')'
+  const ends=names.map(n=>y(curves[n].at(-1)[1])), mid=(ends[0]+ends[1])/2, near=Math.abs(ends[0]-ends[1])<17
+  const label=near?ends.map((e,i)=>mid+(e<ends[1-i]||e===ends[1-i]&&!i?-8.5:8.5)):ends
+  plot.innerHTML='<svg height="'+h+'" viewBox="0 0 '+w+' '+h+'" tabindex="0" role="img" aria-label="'+translate('People who had a GI bleed')+'">'
+    +[0,500,1000,1500,2000,2500].map(v=>'<path class="grid" d="M'+L+','+y(v)+'H'+(w-R)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v/100+'%</text>').join('')
+    +[0,30,60,90].map(d=>'<text x="'+x(d)+'" y="'+(h-6)+'" text-anchor="middle">'+d+'</text>').join('')
+    +names.map((n,i)=>'<path fill="'+color(i)+'" opacity=".13" d="'+step(curves[n],3)+back(curves[n])+'"/>').join('')
+    +names.map((n,i)=>'<path class="line" stroke="'+color(i)+'" d="'+step(curves[n],1)+'"/><text class="name" x="'+(x(90)+8)+'" y="'+(label[i]+4)+'">'+n+'</text>').join('')
+    +'<path class="hair" hidden/></svg><div class="tip" role="status" hidden></div>'
+  const svg=plot.firstChild, hair=svg.querySelector('.hair'), tip=plot.lastChild
+  let day=90
+  const point=d=>{
+    day=Math.max(0,Math.min(90,Math.round(d)))
+    hair.removeAttribute('hidden');hair.setAttribute('d','M'+x(day)+','+T+'V'+(h-B))
+    tip.hidden=false
+    tip.innerHTML='<strong>Day '+day+'</strong>'+names.map((n,i)=>'<div><span class="key '+['','second'][i]+'">'+n+'</span><span>'+pct(at(curves[n],day)[1])+'</span></div>').join('')
+    const left=x(day)+12
+    tip.style.left=Math.max(0,left+tip.offsetWidth>w?Math.min(x(day)-12,w)-tip.offsetWidth:left)+'px'
+  }
+  const leave=()=>{tip.hidden=true;hair.setAttribute('hidden','')}
+  svg.onpointermove=svg.onpointerdown=e=>point((e.clientX-svg.getBoundingClientRect().left-L)/(w-L-R)*90)
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse')leave()}
+  svg.onfocus=()=>{if(svg.matches(':focus-visible'))point(day)}
+  svg.onblur=leave
+  svg.onkeydown=e=>{const by={ArrowLeft:-1,ArrowRight:1}[e.key];if(by){e.preventDefault();e.stopPropagation();point(day+by)}}
+}
+// Everyone, or only the matched pairs. All figures are real, from the sample data.
+function match(){
+  const page=screen('compare'), after=page.querySelector('[name=matching]:checked').value==='after', m=matching[after?'after':'before']
+  const names=['Celecoxib','Diclofenac'], n=v=>v.toLocaleString('en'), out=(k,t)=>page.querySelector('[data-out='+k+']').textContent=t
+  const key=i=>'<span class="key '+['','second'][i]+'">'+names[i]+'</span>', chance=p=>p<.05?'The gap is unlikely to be chance.':'The gap may be chance.', P=p=>p<.001?'p &lt; 0.001':'p = '+p.toFixed(3)
+  curves=Object.fromEntries(names.map((name,i)=>[name,m.curves[i]]))
+  out('who',after?'824 pairs of people who were alike before their first dose.':'Everyone who started either drug. The two groups were not alike to begin with.')
+  out('caution',after?'The people are made up, and matching only covers what was recorded. Do not draw conclusions about the real drugs.':'The people are made up, and the two groups are not matched yet. Do not draw conclusions about the real drugs.')
+  out('alike',after?'None of 50 characteristics differs clearly.':'5 of 50 characteristics differ clearly. More people on celecoxib already had a stomach or bowel condition.')
+  page.querySelector('.pair').innerHTML=names.map((name,i)=>{const [,share,low,high]=curves[name].at(-1)
+    return '<div>'+key(i)+'<b>'+pct(share)+'</b><span>'+pct(low)+' to '+pct(high)+'</span><span>'+n(m.followed[i][0])+' people</span></div>'}).join('')
+    +'<div><span>Log-rank test</span><b>'+P(m.p)+'</b><span>'+chance(m.p)+'</span></div>'
+  page.querySelector('.steps').innerHTML='<tr><th>Days since the first dose</th>'+[0,30,60,90].map(d=>'<th class="num">'+d+'</th>').join('')+'</tr>'
+    +names.map((name,i)=>'<tr><td>'+key(i)+'<small>Had a GI bleed</small><small>Still followed</small></td>'
+      +[0,30,60,90].map((d,j)=>'<td class="num">'+pct(at(curves[name],d)[1])+'<small>'+n(m.followed[i][j])+'</small></td>').join('')+'</tr>').join('')
+  const heads=first=>'<tr><th>'+first+'</th>'+names.map(x=>'<th class="num">'+x+'</th>').join('')
+  page.querySelector('.alike').innerHTML=heads('Before the first dose')+'</tr>'+m.balance.map(([name,a,b])=>'<tr><td>'+({female:'Female',age:'Median age'}[name]||name)+'</td>'+[a,b].map(v=>'<td class="num">'+(name==='age'?v:Math.round(v)+'%')+'</td>').join('')+'</tr>').join('')
+  page.querySelector('.split').innerHTML=heads('GI bleed by day 90')+'</tr>'+m.split.map((x,k)=>'<tr><td>'+['No earlier ulcer','Earlier ulcer'][k]+'<small>'+P(x.p)+'</small></td>'
+    +x.end.map((e,i)=>'<td class="num">'+pct(e[0])+'<small>'+n(x.followed[i][0])+' people</small></td>').join('')+'</tr>').join('')
+  draw()
+}
+if(plot){
+  document.querySelectorAll('[name=matching]').forEach(i=>i.onchange=match)
+  requestAnimationFrame(match) // after the translations below exist
+  new ResizeObserver(draw).observe(plot)
+}
+// Pathways: a bar per drug and step, a band per move from one drug to the next.
+const paths=[[["Celecoxib"],552],[["Ibuprofen","Celecoxib"],370],[["Celecoxib","Ibuprofen"],257],[["Diclofenac"],246],[["Celecoxib","Naproxen"],217],[["Ibuprofen","Diclofenac"],189],[["Diclofenac","Ibuprofen"],121],[["Ibuprofen","Naproxen","Celecoxib"],102],[["Naproxen","Celecoxib"],96],[["Diclofenac","Naproxen"],95],[["Ibuprofen","Celecoxib","Naproxen"],86],[["Celecoxib","Ibuprofen","Naproxen"],79],[["Celecoxib","Naproxen","Ibuprofen"],50],[["Ibuprofen","Diclofenac","Naproxen"],47],[["Ibuprofen","Naproxen","Diclofenac"],42],[["Naproxen","Diclofenac"],37],[["Diclofenac","Naproxen","Ibuprofen"],30],[["Diclofenac","Ibuprofen","Naproxen"],25],[["Naproxen","Celecoxib","Ibuprofen"],20],[["Naproxen","Ibuprofen","Celecoxib"],15],[["Naproxen","Diclofenac","Ibuprofen"],12],[["Naproxen","Ibuprofen","Diclofenac"],6]]
+const flow=document.querySelector('.flow')
+function drawFlow(){
+  const w=flow.clientWidth, narrow=w<500, h=460, T=26, B=18, GAP=28, BAR=10
+  if(!w)return
+  const drugs={Celecoxib:'one',Diclofenac:'two',Ibuprofen:'three',Naproxen:'four'}, all=2694, k=(h-T-B-3*GAP)/all
+  const size={}, move={}, add=(o,key,v)=>o[key]=(o[key]||0)+v
+  for(const [p,n] of paths)p.forEach((d,i)=>{add(size,i+d,n);if(i)add(move,[i-1,p[i-1],d],n)})
+  const x=i=>i*(w-BAR-(narrow?80:110))/2, top={}, from={}, to={}
+  for(const i of [0,1,2]){let y=T;for(const d in drugs){top[i+d]=from[i+d]=to[i+d]=y;y+=(size[i+d]||0)*k+GAP}}
+  const names=Object.keys(drugs), bands=Object.entries(move).map(([key,n])=>{const [i,a,b]=key.split(',');return {i:+i,a,b,n}}).sort((p,q)=>p.i-q.i||names.indexOf(p.a)-names.indexOf(q.a)||names.indexOf(p.b)-names.indexOf(q.b))
+  for(const b of bands){b.y1=from[b.i+b.a];from[b.i+b.a]+=b.n*k}
+  for(const b of bands){b.y2=to[b.i+1+b.b];to[b.i+1+b.b]+=b.n*k}
+  const n=v=>v.toLocaleString(locale.value), css=d=>drugs[d].replace('two','second')
+  flow.innerHTML='<svg height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+translate('What people started next')+'">'
+    +['First','Second','Third'].map((t,i)=>'<text x="'+x(i)+'" y="13">'+t+'</text>').join('')
+    +bands.map((b,j)=>{const x1=x(b.i)+BAR+2,x2=x(b.i+1)-2,m=(x1+x2)/2,t=b.n*k
+      return '<path class="band" data-band="'+j+'" fill="var(--'+drugs[b.a]+')" d="M'+x1+','+b.y1+'C'+m+','+b.y1+' '+m+','+b.y2+' '+x2+','+b.y2+'v'+t+'C'+m+','+(b.y2+t)+' '+m+','+(b.y1+t)+' '+x1+','+(b.y1+t)+'Z"/>'}).join('')
+    +[0,1,2].map(i=>names.map(d=>{const v=size[i+d],y=top[i+d],t=v*k
+      return '<rect x="'+x(i)+'" y="'+y+'" width="'+BAR+'" height="'+t+'" rx="2" fill="var(--'+drugs[d]+')"/><text class="name" x="'+(x(i)+BAR+6)+'" y="'+(y+t/2-1)+'">'+d+'</text><text class="count" x="'+(x(i)+BAR+6)+'" y="'+(y+t/2+14)+'">'+n(v)+'</text>'}).join('')).join('')
+    +'</svg><div class="tip" role="status" hidden></div>'
+  const svg=flow.firstChild, tip=flow.lastChild, clear=()=>{tip.hidden=true;svg.classList.remove('on');svg.querySelector('.lit')?.classList.remove('lit')}
+  svg.onpointermove=svg.onpointerdown=e=>{
+    clear()
+    const el=e.target.closest('.band');if(!el)return
+    const b=bands[el.dataset.band], box=svg.getBoundingClientRect(), px=e.clientX-box.left, py=e.clientY-box.top
+    svg.classList.add('on');el.classList.add('lit');tip.hidden=false
+    tip.innerHTML='<div><span class="key '+css(b.a)+'">'+b.a+'</span></div><div><span class="key '+css(b.b)+'">'+b.b+'</span></div><strong>'+b.n.toLocaleString('en')+' people</strong>'
+    tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px+14))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-10)+'px'
+  }
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse')clear()}
+}
+if(flow)new ResizeObserver(drawFlow).observe(flow)
+// "Later" hides the strip and changes nothing else. Opening the screen again brings it back, for review.
+document.querySelectorAll('[data-later]').forEach(b=>b.onclick=()=>{b.closest('.update').hidden=true})
+addEventListener('hashchange',()=>document.querySelectorAll('.update').forEach(u=>u.hidden=false))
+const query=screen('query'), running=screen('query-running'), result=screen('query-result')
+const editor=page=>page.querySelector('.sql')
+const original=editor(query).textContent, limited=editor(result).textContent
+const sample=result.querySelector('table').innerHTML, progress=running.querySelector('table').innerHTML
+const draftSQL=screen('ask-draft')?.querySelector('.sql')?.textContent
+document.querySelectorAll('.sql').forEach(el=>{el.spellcheck=false;el.setAttribute('aria-label','SQL');if(el.isContentEditable)el.contentEditable='plaintext-only'})
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  const page=b.closest('section'), dest=b.dataset.goto
+  if(dest==='ask-draft' && page===query) screen(dest).querySelector('input').value=page.querySelector('input').value
+  if(dest!=='query-running')return
+  const sql=editor(page).innerText
+  if(!sql.trim())return e.stopImmediatePropagation()
+  const failure=/^\s*delete/i.test(sql)?'query-blocked':/persn_id/.test(sql)?'query-error':null
+  if(failure && screen(failure)){
+    e.stopImmediatePropagation()
+    editor(screen(failure)).textContent=sql
+    mockup.go(failure)
+    return
+  }
+  editor(query).textContent=editor(running).textContent=editor(result).textContent=sql
+  const draft=sql===draftSQL, cap=sql===limited, common=sql===original, total=/^select count\(\*\) from person$/i.test(sql)
+  const rows=cap?sample:common?progress:draft?'<tr><th>sex</th><th>people</th></tr><tr><td>Female</td><td>1294</td></tr><tr><td>Male</td><td>1249</td></tr>':total?'<tr><th>count</th></tr><tr><td>2694</td></tr>':''
+  running.querySelector('table').innerHTML=''
+  running.querySelector('[role=status]').textContent='Running · 0.2 s · Waiting for results'
+  result.querySelector('table').innerHTML=rows
+  result.querySelector('.warn').style.display=cap?'':'none'
+  result.querySelector('[role=status]').textContent=rows?(cap?'First 1,000 rows':common?'80 rows · First 3 shown':draft?'2 rows':'1 row')+' · 0.8 s':'Review only · No sample result for this SQL'
+},true)
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!e.target.matches('input')){
+    e.preventDefault()
+    document.querySelector('.on button[data-goto="query-running"]')?.click()
+  }
+})
+</script>
+<script>
+// Languages. Interface text is translated; dataset content (condition and cohort names,
+// SQL, query results, database messages) stays exactly as stored.
+const words = {
+  de: {
+    "How many people had one in the 90 days after their first dose, before and after matching the two groups.":"Wie viele Personen in den 90 Tagen nach der ersten Einnahme eine hatten, vor und nach dem Abgleich der beiden Gruppen.","Painkiller pathways":"Schmerzmittel im Verlauf","Which painkiller people started with, and what they started next.":"Mit welchem Schmerzmittel Personen begannen und welches sie danach begannen.","Show":"Anzeigen","Matching":"Abgleich","Before matching":"Vor dem Abgleich","After matching":"Nach dem Abgleich","824 pairs of people who were alike before their first dose.":"824 Paare von Personen, die sich vor der ersten Einnahme ähnlich waren.","Everyone who started either drug. The two groups were not alike to begin with.":"Alle, die eines der Medikamente begannen. Die beiden Gruppen waren sich von Anfang an nicht ähnlich.","The people are made up, and matching only covers what was recorded. Do not draw conclusions about the real drugs.":"Die Personen sind erfunden, und der Abgleich berücksichtigt nur, was erfasst wurde. Ziehen Sie keine Schlüsse über die echten Medikamente.","The people are made up, and the two groups are not matched yet. Do not draw conclusions about the real drugs.":"Die Personen sind erfunden, und die beiden Gruppen sind noch nicht abgeglichen. Ziehen Sie keine Schlüsse über die echten Medikamente.","None of 50 characteristics differs clearly.":"Keines von 50 Merkmalen unterscheidet sich deutlich.","5 of 50 characteristics differ clearly. More people on celecoxib already had a stomach or bowel condition.":"5 von 50 Merkmalen unterscheiden sich deutlich. Mehr Personen mit Celecoxib hatten bereits eine Magen- oder Darmerkrankung.","How alike the groups are":"Wie ähnlich sich die Gruppen sind","With and without an earlier ulcer":"Mit und ohne früheres Geschwür","Without an earlier ulcer, celecoxib has fewer bleeds. With one, it has more. The totals above average this out.":"Ohne früheres Geschwür gibt es bei Celecoxib weniger Blutungen, mit einem mehr. Die Gesamtwerte oben mitteln das heraus.","This split was chosen after seeing the data. It raises a question and does not answer it.":"Diese Aufteilung wurde erst nach Ansicht der Daten gewählt. Sie wirft eine Frage auf, beantwortet sie aber nicht.","Before the first dose":"Vor der ersten Einnahme","Median age":"Medianalter","GI bleed by day 90":"GI-Blutung bis Tag 90","No earlier ulcer":"Kein früheres Geschwür","Earlier ulcer":"Früheres Geschwür","The gap may be chance.":"Der Unterschied kann Zufall sein.","Matching gives each person a score: how likely someone like them was to get celecoxib, from age, sex, year and 47 earlier conditions. Each person on diclofenac is paired with the closest unused person on celecoxib. Pairs that are too far apart are left out. Two groups differ clearly when their standardized difference is over 0.1.":"Beim Abgleich erhält jede Person einen Wert: wie wahrscheinlich jemand wie sie Celecoxib bekam, nach Alter, Geschlecht, Jahr und 47 früheren Erkrankungen. Jede Person mit Diclofenac wird mit der ähnlichsten noch freien Person mit Celecoxib gepaart. Zu ungleiche Paare entfallen. Gruppen unterscheiden sich deutlich, wenn die standardisierte Differenz über 0,1 liegt.","The order in which people first started celecoxib, diclofenac, ibuprofen or naproxen.":"Die Reihenfolge, in der Personen erstmals Celecoxib, Diclofenac, Ibuprofen oder Naproxen begannen.","Started one drug":"Ein Medikament begonnen","Started two":"Zwei begonnen","Started three":"Drei begonnen","What people started next":"Was Personen als Nächstes begannen","Taller means more people. Where a bar has no band leaving it, those people started no other of the four drugs.":"Je höher, desto mehr Personen. Wo kein Band aus einem Balken führt, begannen die Personen kein weiteres der vier Medikamente.","This shows order, not reasons.":"Dies zeigt die Reihenfolge, nicht die Gründe.","The people are made up. A later drug may replace the earlier one or be added to it, and years can lie between them.":"Die Personen sind erfunden. Ein späteres Medikament kann das frühere ersetzen oder ergänzen, und dazwischen können Jahre liegen.","Order started":"Reihenfolge","Share":"Anteil","The other 14 orders":"Die übrigen 14 Reihenfolgen","First":"Zuerst","Second":"Danach","Third":"Zuletzt",
+    'Synthetic OMOP dataset':'Synthetischer OMOP-Datensatz','2,694 people':'2.694 Personen','80 recorded conditions':'80 erfasste Diagnosen','Synthetic OMOP':'OMOP, synthetisch',
+    'Cohorts':'Kohorten','Analyses':'Analysen','All analyses':'Alle Analysen','Query':'Abfrage','Sign out':'Abmelden','Sign in':'Anmelden','Theme':'Design','Light':'Hell','Dark':'Dunkel','System':'System','Language':'Sprache',
+    'Use the read-only demo account.':'Nutzen Sie das Demokonto mit Lesezugriff.','Email':'E-Mail','Password':'Passwort','Demo password':'Demo-Passwort','Email or password is incorrect.':'E-Mail oder Passwort ist falsch.',
+    'Condition':'Diagnose','Name or concept ID':'Name oder Konzept-ID','Sample of 80 conditions':'Auswahl aus 80 Diagnosen','Clear condition':'Diagnose zurücksetzen','No matching condition in this sample.':'Keine passende Diagnose in dieser Auswahl.',
+    'Cohort':'Kohorte','Who is in it':'Wer gehört dazu','People':'Personen','All cohorts':'Alle Kohorten','people':'Personen','female':'weiblich','median age at entry':'Medianalter bei Eintritt',
+    'Most common conditions':'Häufigste Diagnosen','Person ID':'Personen-ID','Sex':'Geschlecht','Birth year':'Geburtsjahr','Entered cohort':'Eintritt','Female':'Weiblich','Male':'Männlich','People 1 to 25':'Personen 1 bis 25','Previous':'Zurück','Next':'Weiter',
+    'Clear':'Zurücksetzen','No recorded condition matches “migraine”.':'Keine erfasste Diagnose passt zu „migraine“.','Try another name, such as bronchitis.':'Versuchen Sie einen anderen Namen, zum Beispiel „bronchitis“.',
+    'Cohorts could not be loaded.':'Die Kohorten konnten nicht geladen werden.','The data service did not respond. Your filter is kept.':'Der Datendienst hat nicht geantwortet. Ihr Filter bleibt erhalten.','Try again':'Erneut versuchen',
+    'Read only':'Nur Lesezugriff','Ask Claude':'Claude fragen','How many people had acute bronchitis, by sex?':'Wie viele Personen hatten eine akute Bronchitis, nach Geschlecht?','Draft SQL':'SQL entwerfen','Draft again':'Neu entwerfen',
+    'Run SQL':'SQL ausführen','⌘ / Ctrl + Enter':'⌘ / Strg + Eingabe','Results appear here.':'Hier erscheinen die Ergebnisse.','Drafted by Claude. Not run yet.':'Entwurf von Claude. Noch nicht ausgeführt.',
+    'Counts each person once if they were ever recorded with acute bronchitis (concept 260139), split by recorded sex. Check it, edit it if needed, then run it.':'Zählt jede Person einmal, für die jemals eine akute Bronchitis erfasst wurde (Konzept 260139), aufgeteilt nach erfasstem Geschlecht. Prüfen Sie den Entwurf, passen Sie ihn bei Bedarf an und führen Sie ihn dann aus.',
+    'Run this SQL':'Dieses SQL ausführen','Discard draft':'Entwurf verwerfen','Needs a Claude API key':'Benötigt einen Claude-API-Schlüssel','Drafting SQL from a question is not set up.':'Das Entwerfen von SQL aus einer Frage ist nicht eingerichtet.',
+    'Add':'Tragen Sie','to':'in','and restart the API. You can still write and run SQL below.':'ein und starten Sie die API neu. SQL können Sie unten weiterhin schreiben und ausführen.',
+    'Stop':'Stoppen','This result was cut off at 1,000 rows. Add a filter or an aggregate to see the rest.':'Dieses Ergebnis wurde nach 1.000 Zeilen abgeschnitten. Filtern oder aggregieren Sie, um den Rest zu sehen.',
+    'The database rejected this query.':'Die Datenbank hat diese Abfrage abgelehnt.','Queries can only read data. Nothing was changed.':'Abfragen dürfen Daten nur lesen. Es wurde nichts geändert.','The query service is not running.':'Der Abfragedienst läuft nicht.',
+    'Your SQL is kept. Start the kernel with':'Ihr SQL bleibt erhalten. Starten Sie den Kernel mit',', then run again.':' und führen Sie die Abfrage erneut aus.',
+    'The Cohorts app did not load.':'Die App „Kohorten“ wurde nicht geladen.','It is served separately and nothing answered at its address. Start it with':'Sie wird getrennt bereitgestellt und war unter ihrer Adresse nicht erreichbar. Starten Sie sie mit','. The Query app still works.':'. Die App „Abfrage“ funktioniert weiterhin.',
+    'A new version of Cohorts is available.':'Eine neue Version von „Kohorten“ ist verfügbar.','A new version of Query is available.':'Eine neue Version von „Abfrage“ ist verfügbar.',
+    'Reloading keeps your filter and SQL, but clears query results.':'Beim Neuladen bleiben Filter und SQL erhalten, Abfrageergebnisse nicht.','GI bleeds after celecoxib or diclofenac':'GI-Blutungen nach Celecoxib oder Diclofenac',
+    'How many people had one in the 90 days after their first dose, day by day.':'Wie viele Personen in den 90 Tagen nach der ersten Einnahme eine hatten, Tag für Tag.',
+    'Compare':'Vergleichen',
+    'Share of people with their first GI bleed in the 90 days after their first dose.':'Anteil der Personen mit ihrer ersten GI-Blutung in den 90 Tagen nach der ersten Einnahme.',
+    '1,800 people':'1.800 Personen',
+    '830 people':'830 Personen',
+    'Log-rank test':'Log-Rank-Test',
+    'The gap is unlikely to be chance.':'Der Unterschied ist wahrscheinlich kein Zufall.',
+    'This shows the method, not a finding.':'Dies zeigt die Methode, kein Ergebnis.',
+    'The people are made up, and the two groups were not matched for age, sex or illness. Do not draw conclusions about the real drugs.':'Die Personen sind erfunden, und die beiden Gruppen wurden nicht nach Alter, Geschlecht oder Erkrankungen abgeglichen. Ziehen Sie keine Schlüsse über die echten Medikamente.',
+    'People who had a GI bleed':'Personen mit einer GI-Blutung',
+    'By days since the first dose. The shaded bands are 95% confidence intervals.':'Nach Tagen seit der ersten Einnahme. Die schattierten Bereiche sind 95-%-Konfidenzintervalle.',
+    'Days since the first dose':'Tage seit der ersten Einnahme',
+    'Had a GI bleed':'Mit GI-Blutung',
+    'Still followed':'Noch beobachtet',
+    'How this was calculated':'So wurde gerechnet',
+    'Kaplan-Meier method. People count until their first GI bleed, the end of their records, or day 90. 64 people are left out because their records end before their first dose.':'Kaplan-Meier-Methode. Personen zählen bis zu ihrer ersten GI-Blutung, dem Ende ihrer Aufzeichnungen oder Tag 90. 64 Personen fehlen, weil ihre Aufzeichnungen vor der ersten Einnahme enden.',
+    'Python does this in a Jupyter kernel, with the same read-only access as your own queries. It took 0.3 s.':'Python rechnet dies in einem Jupyter-Kernel, mit demselben Lesezugriff wie Ihre eigenen Abfragen. Dauer: 0,3 s.',
+    'Calculating…':'Wird berechnet…',
+    'The comparison could not be calculated.':'Der Vergleich konnte nicht berechnet werden.',
+    'The service that calculates it is not running. Start it with':'Der Dienst, der ihn berechnet, läuft nicht. Starten Sie ihn mit',
+    ', then try again.':' und versuchen Sie es erneut.',
+    'Menu':'Menü','Later':'Später','Reload':'Neu laden'
+  },
+  es: {
+    "How many people had one in the 90 days after their first dose, before and after matching the two groups.":"Cuántas personas tuvieron una en los 90 días tras la primera dosis, antes y después de emparejar los dos grupos.","Painkiller pathways":"Recorridos de analgésicos","Which painkiller people started with, and what they started next.":"Con qué analgésico empezó cada persona y cuál empezó después.","Show":"Ver","Matching":"Emparejamiento","Before matching":"Antes de emparejar","After matching":"Después de emparejar","824 pairs of people who were alike before their first dose.":"824 pares de personas parecidas antes de la primera dosis.","Everyone who started either drug. The two groups were not alike to begin with.":"Todas las personas que empezaron uno de los medicamentos. Los dos grupos no se parecían desde el principio.","The people are made up, and matching only covers what was recorded. Do not draw conclusions about the real drugs.":"Las personas son ficticias y el emparejamiento solo cubre lo que se registró. No saque conclusiones sobre los medicamentos reales.","The people are made up, and the two groups are not matched yet. Do not draw conclusions about the real drugs.":"Las personas son ficticias y los dos grupos aún no están emparejados. No saque conclusiones sobre los medicamentos reales.","None of 50 characteristics differs clearly.":"Ninguna de las 50 características difiere claramente.","5 of 50 characteristics differ clearly. More people on celecoxib already had a stomach or bowel condition.":"5 de 50 características difieren claramente. Más personas con celecoxib ya tenían una enfermedad digestiva.","How alike the groups are":"Cuánto se parecen los grupos","With and without an earlier ulcer":"Con y sin úlcera previa","Without an earlier ulcer, celecoxib has fewer bleeds. With one, it has more. The totals above average this out.":"Sin úlcera previa, celecoxib tiene menos hemorragias. Con ella, tiene más. Los totales de arriba promedian ambas cosas.","This split was chosen after seeing the data. It raises a question and does not answer it.":"Esta división se eligió después de ver los datos. Plantea una pregunta, no la responde.","Before the first dose":"Antes de la primera dosis","Median age":"Edad mediana","GI bleed by day 90":"Hemorragia hasta el día 90","No earlier ulcer":"Sin úlcera previa","Earlier ulcer":"Úlcera previa","The gap may be chance.":"La diferencia puede deberse al azar.","Matching gives each person a score: how likely someone like them was to get celecoxib, from age, sex, year and 47 earlier conditions. Each person on diclofenac is paired with the closest unused person on celecoxib. Pairs that are too far apart are left out. Two groups differ clearly when their standardized difference is over 0.1.":"El emparejamiento da a cada persona una puntuación: la probabilidad de que alguien como ella recibiera celecoxib, según edad, sexo, año y 47 diagnósticos previos. Cada persona con diclofenaco se empareja con la más parecida aún libre con celecoxib. Los pares demasiado distintos se excluyen. Dos grupos difieren claramente cuando su diferencia estandarizada supera 0,1.","The order in which people first started celecoxib, diclofenac, ibuprofen or naproxen.":"El orden en que las personas empezaron celecoxib, diclofenaco, ibuprofeno o naproxeno.","Started one drug":"Empezaron uno","Started two":"Empezaron dos","Started three":"Empezaron tres","What people started next":"Qué empezaron después","Taller means more people. Where a bar has no band leaving it, those people started no other of the four drugs.":"Cuanto más alto, más personas. Donde no sale ninguna banda de una barra, esas personas no empezaron otro de los cuatro medicamentos.","This shows order, not reasons.":"Esto muestra el orden, no los motivos.","The people are made up. A later drug may replace the earlier one or be added to it, and years can lie between them.":"Las personas son ficticias. Un medicamento posterior puede sustituir al anterior o sumarse a él, y entre ambos pueden pasar años.","Order started":"Orden de inicio","Share":"Proporción","The other 14 orders":"Los otros 14 órdenes","First":"Primero","Second":"Segundo","Third":"Tercero",
+    'Synthetic OMOP dataset':'Conjunto de datos OMOP sintético','2,694 people':'2694 personas','80 recorded conditions':'80 diagnósticos','Synthetic OMOP':'OMOP sintético',
+    'Cohorts':'Cohortes','Analyses':'Análisis','All analyses':'Todos los análisis','Query':'Consulta','Sign out':'Cerrar sesión','Sign in':'Iniciar sesión','Theme':'Tema','Light':'Claro','Dark':'Oscuro','System':'Sistema','Language':'Idioma',
+    'Use the read-only demo account.':'Use la cuenta de demostración de solo lectura.','Email':'Correo electrónico','Password':'Contraseña','Demo password':'Contraseña de demostración','Email or password is incorrect.':'El correo o la contraseña no son correctos.',
+    'Condition':'Diagnóstico','Name or concept ID':'Nombre o ID de concepto','Sample of 80 conditions':'Muestra de 80 diagnósticos','Clear condition':'Quitar diagnóstico','No matching condition in this sample.':'Ningún diagnóstico coincide en esta muestra.',
+    'Cohort':'Cohorte','Who is in it':'Quién la integra','People':'Personas','All cohorts':'Todas las cohortes','people':'personas','female':'mujeres','median age at entry':'edad mediana de entrada',
+    'Most common conditions':'Diagnósticos más frecuentes','Person ID':'ID de persona','Sex':'Sexo','Birth year':'Año de nac.','Entered cohort':'Entrada','Female':'Mujer','Male':'Hombre','People 1 to 25':'Personas 1 a 25','Previous':'Anterior','Next':'Siguiente',
+    'Clear':'Quitar','No recorded condition matches “migraine”.':'Ningún diagnóstico registrado coincide con «migraine».','Try another name, such as bronchitis.':'Pruebe con otro nombre, por ejemplo «bronchitis».',
+    'Cohorts could not be loaded.':'No se pudieron cargar las cohortes.','The data service did not respond. Your filter is kept.':'El servicio de datos no respondió. Su filtro se conserva.','Try again':'Reintentar',
+    'Read only':'Solo lectura','Ask Claude':'Preguntar a Claude','How many people had acute bronchitis, by sex?':'¿Cuántas personas tuvieron bronquitis aguda, por sexo?','Draft SQL':'Redactar SQL','Draft again':'Volver a redactar',
+    'Run SQL':'Ejecutar SQL','⌘ / Ctrl + Enter':'⌘ / Ctrl + Intro','Results appear here.':'Los resultados aparecerán aquí.','Drafted by Claude. Not run yet.':'Borrador de Claude. Aún no se ha ejecutado.',
+    'Counts each person once if they were ever recorded with acute bronchitis (concept 260139), split by recorded sex. Check it, edit it if needed, then run it.':'Cuenta una vez a cada persona con algún registro de bronquitis aguda (concepto 260139), por sexo registrado. Revíselo, modifíquelo si hace falta y ejecútelo.',
+    'Run this SQL':'Ejecutar este SQL','Discard draft':'Descartar borrador','Needs a Claude API key':'Requiere una clave de API de Claude','Drafting SQL from a question is not set up.':'La redacción de SQL a partir de una pregunta no está configurada.',
+    'Add':'Añada','to':'a','and restart the API. You can still write and run SQL below.':'y reinicie la API. Puede seguir escribiendo y ejecutando SQL abajo.',
+    'Stop':'Detener','This result was cut off at 1,000 rows. Add a filter or an aggregate to see the rest.':'Este resultado se cortó en 1000 filas. Añada un filtro o una agregación para ver el resto.',
+    'The database rejected this query.':'La base de datos rechazó esta consulta.','Queries can only read data. Nothing was changed.':'Las consultas solo pueden leer datos. No se ha modificado nada.','The query service is not running.':'El servicio de consultas no está en marcha.',
+    'Your SQL is kept. Start the kernel with':'Su SQL se conserva. Inicie el kernel con',', then run again.':' y vuelva a ejecutarlo.',
+    'The Cohorts app did not load.':'La aplicación Cohortes no se cargó.','It is served separately and nothing answered at its address. Start it with':'Se sirve por separado y no hubo respuesta en su dirección. Iníciela con','. The Query app still works.':'. La aplicación Consulta sigue funcionando.',
+    'A new version of Cohorts is available.':'Hay una nueva versión de Cohortes.','A new version of Query is available.':'Hay una nueva versión de Consulta.',
+    'Reloading keeps your filter and SQL, but clears query results.':'Al recargar se conservan el filtro y el SQL, pero no los resultados de la consulta.','GI bleeds after celecoxib or diclofenac':'Hemorragias digestivas tras celecoxib o diclofenaco',
+    'How many people had one in the 90 days after their first dose, day by day.':'Cuántas personas tuvieron una en los 90 días tras la primera dosis, día a día.',
+    'Compare':'Comparar',
+    'Share of people with their first GI bleed in the 90 days after their first dose.':'Proporción de personas con su primera hemorragia digestiva en los 90 días tras la primera dosis.',
+    '1,800 people':'1800 personas',
+    '830 people':'830 personas',
+    'Log-rank test':'Prueba log-rank',
+    'The gap is unlikely to be chance.':'Es poco probable que la diferencia se deba al azar.',
+    'This shows the method, not a finding.':'Esto muestra el método, no un hallazgo.',
+    'The people are made up, and the two groups were not matched for age, sex or illness. Do not draw conclusions about the real drugs.':'Las personas son ficticias y los dos grupos no se emparejaron por edad, sexo ni enfermedades. No saque conclusiones sobre los medicamentos reales.',
+    'People who had a GI bleed':'Personas que tuvieron una hemorragia digestiva',
+    'By days since the first dose. The shaded bands are 95% confidence intervals.':'Por días desde la primera dosis. Las bandas sombreadas son intervalos de confianza del 95 %.',
+    'Days since the first dose':'Días desde la primera dosis',
+    'Had a GI bleed':'Con hemorragia digestiva',
+    'Still followed':'Aún en seguimiento',
+    'How this was calculated':'Cómo se calculó',
+    'Kaplan-Meier method. People count until their first GI bleed, the end of their records, or day 90. 64 people are left out because their records end before their first dose.':'Método de Kaplan-Meier. Cada persona cuenta hasta su primera hemorragia digestiva, el final de sus registros o el día 90. Se excluyen 64 personas porque sus registros terminan antes de la primera dosis.',
+    'Python does this in a Jupyter kernel, with the same read-only access as your own queries. It took 0.3 s.':'Python lo calcula en un kernel de Jupyter, con el mismo acceso de solo lectura que sus propias consultas. Tardó 0,3 s.',
+    'Calculating…':'Calculando…',
+    'The comparison could not be calculated.':'No se pudo calcular la comparación.',
+    'The service that calculates it is not running. Start it with':'El servicio que la calcula no está en marcha. Inícielo con',
+    ', then try again.':' y vuelva a intentarlo.',
+    'Menu':'Menú','Later':'Más tarde','Reload':'Recargar'
+  }
+}
+// Text with values in it.
+const phrases = {
+  de: [[/^People with (.+)$/,'Personen mit „$1“'],[/^(.+?)(?:\.| ·) Cohort ID/,'$1 · Kohorten-ID'],[/(\S+) people with (.+)$/,'$1 Personen mit „$2“'],
+    [/^Running(?:,| ·) ([\d.,]+ s)/,'Läuft · $1'],[/\. (\d+) rows so far\.$/,' · bisher $1 Zeilen'],[/Waiting for results/,'Warten auf Ergebnisse'],
+    [/^First (\S+) rows(?: shown, in| ·) /,'Erste $1 Zeilen · '],[/^(\S+) rows · First 3 shown/,'$1 Zeilen · erste 3 angezeigt'],[/^(\d+) rows/,'$1 Zeilen'],[/^1 row\b/,'1 Zeile'],[/^Day (\d+)$/,'Tag $1'],[/^(\S+) people$/,'$1 Personen'],[/^p ([=<]) 0\./,'p $1 0,'],[/^(\S+%) to (\S+%)$/,'$1 bis $2']],
+  es: [[/^People with (.+)$/,'Personas con «$1»'],[/^(.+?)(?:\.| ·) Cohort ID/,'$1 · ID de cohorte'],[/(\S+) people with (.+)$/,'$1 personas con «$2»'],
+    [/^Running(?:,| ·) ([\d.,]+ s)/,'En ejecución · $1'],[/\. (\d+) rows so far\.$/,' · $1 filas hasta ahora'],[/Waiting for results/,'Esperando resultados'],
+    [/^First (\S+) rows(?: shown, in| ·) /,'Primeras $1 filas · '],[/^(\S+) rows · First 3 shown/,'$1 filas · se muestran 3'],[/^(\d+) rows/,'$1 filas'],[/^1 row\b/,'1 fila'],[/^Day (\d+)$/,'Día $1'],[/^(\S+) people$/,'$1 personas'],[/^p ([=<]) 0\./,'p $1 0,'],[/^(\S+%) to (\S+%)$/,'$1 a $2']]
+}
+const locale = { value: 'en' }
+try { locale.value = localStorage.getItem('rwd-lang') || (navigator.language || 'en').slice(0, 2) } catch (e) {}
+if (!words[locale.value]) locale.value = 'en'
+const numbers = t => t.replace(/\b[1-9]\d{0,2}(?:,\d{3})+/g, n => Number(n.replace(/,/g, '')).toLocaleString(locale.value))
+  .replace(/\b(\d+)\.(\d+)(?= s\b|%)/g, '$1,$2').replace(/(\d)%/g, '$1\u00a0%')
+function translate(text) {
+  if (locale.value === 'en') return text
+  const key = text.trim(), found = words[locale.value][key]
+  let out = found
+  if (!out) {
+    out = key
+    for (const [from, to] of phrases[locale.value]) out = out.replace(from, to)
+    if (out === key && !/^[\d,.]+( \(\d+%\))?$|^[\d.]+%$/.test(key)) return text
+    out = numbers(out)
+  }
+  const lead = /^[,.]/.test(key) ? '' : text.match(/^\s*/)[0]
+  return lead + out + text.match(/\s*$/)[0]
+}
+const device = document.querySelector('.device'), source = new WeakMap()
+const everyForm = Object.keys(words.de).map(en => [en, words.de[en], words.es[en]])
+const asStored = '.sql, code, pre, .mono, .states, .in-query table, .lang, script'
+function render() {
+  watcher.disconnect()
+  const walk = document.createTreeWalker(device, NodeFilter.SHOW_TEXT)
+  for (let n; (n = walk.nextNode());) {
+    if (!n.data.trim() || n.parentElement.closest(asStored)) continue
+    const seen = source.get(n)
+    const english = seen && seen.shown === n.data ? seen.english : n.data
+    const shown = translate(english)
+    if (shown !== n.data) n.data = shown
+    source.set(n, { english, shown })
+  }
+  device.querySelectorAll('input').forEach(i => {
+    for (const at of ['value', 'placeholder']) {
+      const row = i[at] && everyForm.find(f => f.includes(i[at]))
+      if (row && i.type !== 'radio') i[at] = translate(row[0])
+    }
+  })
+  document.documentElement.lang = locale.value
+  document.documentElement.style.setProperty('--read-only', JSON.stringify(translate('Read only')))
+  document.querySelectorAll('.lang').forEach(l => { l.value = locale.value; l.setAttribute('aria-label', translate('Language')) })
+  watcher.observe(device, { childList: true, characterData: true, subtree: true })
+}
+const watcher = new MutationObserver(render)
+document.querySelectorAll('.lang').forEach(l => l.onchange = () => {
+  locale.value = l.value
+  try { localStorage.setItem('rwd-lang', l.value) } catch (e) {}
+  render()
+})
+render()
+</script>
+</body>
+</html>

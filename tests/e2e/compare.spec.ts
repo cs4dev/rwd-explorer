@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 test('AC-20: compares two drugs, and any day can be read from the chart', async ({ page }) => {
-  await page.goto('/cohorts?condition=260139')
+  await page.goto('/cohorts/analyses')
   await page.getByRole('button', { name: 'Compare' }).click()
-  await expect(page).toHaveURL('/cohorts/compare?condition=260139')
+  await expect(page).toHaveURL('/cohorts/compare')
   await expect(page.locator('.pair')).toHaveText('Celecoxib19.8%18.0% to 21.7%1,800 peopleDiclofenac15.0%12.7% to 17.6%830 peopleLog-rank testp = 0.004The gap is unlikely to be chance.')
   await expect(page.getByText('This shows the method, not a finding.')).toBeVisible()
   await expect(page.locator('.steps tbody tr')).toHaveText([/6\.3%1,688.*12\.5%1,573.*19\.8%1,438/, /5\.5%783.*10\.3%743.*15\.0%703/])
@@ -23,8 +23,8 @@ test('AC-20: compares two drugs, and any day can be read from the chart', async 
   await expect(page.getByText('64 people are left out')).toBeVisible()
   await expect(page.locator('.how pre')).toContainText('def kaplan_meier(people):')
   await expect(page.locator('.how pre')).toContainText('def match(score, first_drug):')
-  await page.getByRole('link', { name: 'All cohorts' }).click()
-  await expect(page).toHaveURL('/cohorts?condition=260139')
+  await page.getByRole('link', { name: 'All analyses' }).click()
+  await expect(page).toHaveURL('/cohorts/analyses')
 })
 
 test('AC-22: matching closes the gap, and shows why', async ({ page }) => {
@@ -46,9 +46,9 @@ test('AC-22: matching closes the gap, and shows why', async ({ page }) => {
 })
 
 test('AC-23: shows the order in which people started painkillers', async ({ page }) => {
-  await page.goto('/cohorts?condition=260139')
+  await page.goto('/cohorts/analyses')
   await page.getByRole('button', { name: 'Show' }).click()
-  await expect(page).toHaveURL('/cohorts/pathways?condition=260139')
+  await expect(page).toHaveURL('/cohorts/pathways')
   await expect(page.locator('.pair')).toHaveText('Started one drug30%798 peopleStarted two51%1,382 peopleStarted three19%514 people')
   await expect(page.locator('.orders tbody tr').nth(1)).toHaveText('IbuprofenCelecoxib37013.7%')
   await expect(page.locator('.orders tbody tr:visible')).toHaveCount(8)
@@ -69,11 +69,31 @@ test('AC-23: shows the order in which people started painkillers', async ({ page
   await expect(page.getByText('1,382 people')).toBeVisible()
 })
 
+test('AC-24: analyses have their own place in the menu, apart from the cohort list', async ({ page }) => {
+  const current = page.getByRole('navigation').locator('[aria-current]')
+  await page.goto('/cohorts')
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Cohorts', 'Analyses', 'Query'])
+  await expect(page.getByRole('link', { name: 'GI bleed' })).toBeVisible()
+  await expect(current).toHaveText(['Cohorts'])
+  await expect(page.getByRole('button', { name: 'Compare' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Analyses' }).click()
+  await expect(page).toHaveTitle('Analyses · RWD Explorer')
+  await expect(page.getByRole('main').getByRole('heading')).toHaveText(['Analyses', 'GI bleeds after celecoxib or diclofenac', 'Painkiller pathways'])
+  for (const open of ['Compare', 'Show']) {
+    await expect(current).toHaveText(['Analyses'])
+    await page.getByRole('button', { name: open }).click()
+    await expect(page.getByRole('button', { name: open })).toHaveCount(0)
+    await expect(current).toHaveText(['Analyses'])
+    await page.getByRole('link', { name: 'All analyses' }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'Analyses' })).toBeVisible()
+})
+
 test('AC-21: says when the calculation is down, and recovers', async ({ page }) => {
   await page.route('**/localhost:3003/compare', route => route.fulfill({ status: 503, json: { error: 'offline' } }))
   await page.goto('/cohorts/compare')
   await expect(page.getByRole('alert')).toContainText('The comparison could not be calculated.')
-  await page.getByRole('link', { name: 'All cohorts' }).click()
+  await page.getByRole('link', { name: 'Cohorts' }).click()
   await expect(page.getByRole('link', { name: 'GI bleed' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('alert')).toBeVisible()
