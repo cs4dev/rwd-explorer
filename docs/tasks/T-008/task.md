@@ -16,4 +16,5 @@
 - 2026-12-26 built the mockup in the main session. Waiting for the owner's approval.
 - 2026-12-26 the owner approved mockup 1.5. SPEC v1.6, then built in the main session.
 - 2026-12-26 the owner asked whether to drop the analyses, then chose to keep them and finish the page.
-- 2026-12-26 full gate PASS: 86 unit and service tests, 35 browser tests, none skipped. The menu fits from 320 px in all three languages, without its icons below 380 px. README screenshots retaken. Not committed or deployed yet.
+- 2026-12-26 full gate PASS: 86 unit and service tests, 35 browser tests, none skipped. The menu fits from 320 px in all three languages, without its icons below 380 px. README screenshots retaken.
+- 2026-12-26 committed as `a22746f` and deployed the shell and cohorts apps to rwd.cs4dev.io. No migration.

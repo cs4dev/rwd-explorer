@@ -75,7 +75,7 @@ _None._
 - **Lesson:** equal totals can hide opposite differences. Look at the parts before saying that a gap is gone.
 
 ### T-008 — Analyses get their own page (2026-12-26)
-- **Stage:** built, not deployed. SPEC v1.6, mockup 1.5. Full gate PASS on 2026-12-26.
+- **Stage:** built, and deployed to rwd.cs4dev.io on 2026-12-26. SPEC v1.6, mockup 1.5. Full gate PASS on 2026-12-26.
 - **Delivered:** a third menu item, Analyses, which leads to the comparison and the pathways. The cohort list no longer offers them. Their addresses are unchanged.
 - **Artifacts:** `docs/tasks/T-008/`
 - **Open:** the new German and Spanish texts have not been read by a native speaker.
